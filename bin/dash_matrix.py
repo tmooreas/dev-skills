@@ -51,12 +51,16 @@ class Matrix:
             self.lines[k] = re.sub(r"^\| \d+ \|", f"| {i} |", self.lines[k])
 
     def order_problem(self):
-        """Rows free to merge in any order must fall in score; a row that names a
-        PR above it with "(on #N)" or "after #N" sits where merge order puts it."""
+        """A row that names a PR it stacks on with "(on #N)", "on #N" or "after #N" sits below that PR, where merge
+        order puts it; every other row falls in score."""
+        rows = [self.lines[k] for k in self.rows()]
+        place = {self.pr_of(line): i for i, line in enumerate(rows, 1)}
         above, scored = set(), []
-        for i, k in enumerate(self.rows(), 1):
-            line = self.lines[k]
-            needs = set(re.findall(r"(?:\(on|after) #(\d+)", line))
+        for i, line in enumerate(rows, 1):
+            needs = set(re.findall(r"(?:\bon|after) #(\d+)", line))
+            for n in needs - above:
+                if n in place:
+                    return f"order: row {i} (#{self.pr_of(line)}) stacks on #{n}, which sits below it at row {place[n]}"
             if (m := SCORE.search(line)) and BOTTOM not in line and not needs & above:
                 scored.append((i, float(m.group(1))))
             above.add(self.pr_of(line))
