@@ -64,7 +64,8 @@ land before another ranks above it, whatever the scores. That covers a stacked P
 declared order (e.g. "merge #499 with #510"). Among PRs free to go in any order, higher
 score first. Every PR waiting on the owner is in it: no second "also ready" table (owner
 2026-11-02, "all ready prs should be in one list ordered by pr matrix criteria").
-Stacking shows in "(on #N)" and dependence. An approved PR leaves the table (owner
+`dash_matrix.py put` builds that order: it reads each PR's stack base from GitHub, and
+`put(after={N: M})` adds a declared order or a conflict fixed in the later PR. An approved PR leaves the table (owner
 2026-11-09, "theyre beyond me so dont need to be there anymore"). One line above the
 table, "Approved, merging (nothing needed from you)", lists them in merge order with
 what each waits on. An approval carries over a merge from main or a rebase when the PR's own
@@ -82,7 +83,7 @@ conflicts with or depends on.
 
 - **What it does:** one sentence a non-engineer understands, describing what changes
   for the person running the pipeline or reading the output. No function names,
-  no review jargon. Add "(on #N)" when it is stacked.
+  no review jargon. Say "on #N" when it is stacked, for the reader; the order comes from GitHub.
 - **Score:** the number, then the six factors in order, e.g. `2.7 (3·2·3 / 2.2·2·1)`.
   Showing the factors lets the owner disagree with one factor instead of the order.
 

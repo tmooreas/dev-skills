@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Owner-dash matrix and re-look helpers.
 
-CLI: dash_matrix.py put [PROJECT]   renumber, check score order, post the matrix
+CLI: dash_matrix.py put [PROJECT]   put rows in merge order (GitHub stacks first, then score), renumber, post
      dash_matrix.py relook N SECTION0_FILE BASE [PROJECT]
 Import: from dash_matrix import Matrix, relook
 """
+import json
 import re
 import subprocess
 import sys
@@ -50,38 +51,41 @@ class Matrix:
         for i, k in enumerate(self.rows(), 1):
             self.lines[k] = re.sub(r"^\| \d+ \|", f"| {i} |", self.lines[k])
 
-    def order_problem(self):
-        """A row that names a PR it stacks on with "(on #N)", "on #N" or "after #N" sits below that PR, where merge
-        order puts it; every other row falls in score."""
-        rows = [self.lines[k] for k in self.rows()]
-        place = {self.pr_of(line): i for i, line in enumerate(rows, 1)}
-        above, scored = set(), []
-        for i, line in enumerate(rows, 1):
-            needs = set(re.findall(r"(?:\bon|after) #(\d+)", line))
-            for n in needs - above:
-                if n in place:
-                    return f"order: row {i} (#{self.pr_of(line)}) stacks on #{n}, which sits below it at row {place[n]}"
-            if (m := SCORE.search(line)) and BOTTOM not in line and not needs & above:
-                scored.append((i, float(m.group(1))))
-            above.add(self.pr_of(line))
-        for (i, a), (j, b) in zip(scored, scored[1:]):
-            if b > a:
-                return f"order: row {j} scores {b} above row {i} at {a}"
-        return ""
+    def stacks(self):
+        """{PR: the open PR it is stacked on}, from GitHub: a PR whose base branch is another open PR's head."""
+        out = subprocess.run(["gh", "pr", "list", "-R", repo(self.project), "--state", "open", "--limit", "300",
+                              "--json", "number,headRefName,baseRefName"], capture_output=True, text=True, timeout=60)
+        if out.returncode:
+            raise RuntimeError(f"dash_matrix: could not read open PRs from GitHub: {out.stderr.strip()}")
+        prs = json.loads(out.stdout)
+        head = {p["headRefName"]: str(p["number"]) for p in prs}
+        return {str(p["number"]): head[p["baseRefName"]] for p in prs if p["baseRefName"] in head}
 
-    def sort_by_score(self):
+    def order(self, after=None):
+        """Merge order: a PR never sits above one it waits on (its GitHub stack base, or `after`, {PR: PR} for a
+        declared order or a conflict fixed in the later PR); among PRs free to go, unscored rows first, then higher
+        score, with the owner's bottom rows last."""
+        waits = {**self.stacks(), **{str(k): str(v) for k, v in (after or {}).items()}}
         rows = self.rows()
-        unscored = [self.lines[k] for k in rows if not SCORE.search(self.lines[k])]
-        scored = sorted((self.lines[k] for k in rows if SCORE.search(self.lines[k])),
-                        key=lambda line: (BOTTOM in line, -float(SCORE.search(line).group(1))))
-        for k, line in zip(rows, unscored + scored):
+        pending = [self.lines[k] for k in rows]
+        here = {self.pr_of(line) for line in pending}
+        score = lambda line: float(m.group(1)) if (m := SCORE.search(line)) else 0.0
+        rank = lambda line: (bool(SCORE.search(line)), BOTTOM in line, -score(line))
+        placed, ordered = set(), []
+        while pending:
+            free = [line for line in pending if waits.get(self.pr_of(line)) not in here - placed]
+            if not free:
+                raise RuntimeError(f"dash_matrix: PRs wait on each other in a loop: {[self.pr_of(x) for x in pending]}")
+            line = min(free, key=rank)
+            pending.remove(line)
+            placed.add(self.pr_of(line))
+            ordered.append(line)
+        for k, line in zip(rows, ordered):
             self.lines[k] = line
 
-    def put(self):
+    def put(self, after=None):
+        self.order(after)
         self.renumber()
-        problem = self.order_problem()
-        if problem:
-            return problem
         body = [line for line in self.lines if not line.startswith("*Posted")]
         self.path.write_text("\n".join(body))
         out = subprocess.run([OWNER_DASH, "--project", self.project, "put", "matrix", str(self.path)],
