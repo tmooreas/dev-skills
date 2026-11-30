@@ -1147,8 +1147,10 @@ def watch(args):
 
 def turn(args):
     """One line per thing the orchestrator must act on before anything else: the dashboard or the watcher down, or an
-    approval in the inbox not yet acted on. Prints nothing when all is well or the project has no dashboard."""
-    if not (ROOT / args.project).is_dir():
+    approval in the inbox not yet acted on. Outside a dashboard project's checkout, every project's inbox is checked."""
+    projects = ([args.project] if (ROOT / args.project).is_dir()
+                else [p.name for p in ROOT.iterdir() if p.is_dir()] if ROOT.is_dir() else [])
+    if not projects:
         return
     out, served = [], ROOT / "serve.json"
     port = json.loads(served.read_text(encoding="utf-8"))["port"] if served.is_file() else 8765
@@ -1159,11 +1161,12 @@ def turn(args):
     beat = ROOT / "watch.heartbeat"
     if not beat.is_file() or time.time() - beat.stat().st_mtime > 60:
         out.append("owner-dash: the approval watcher is not running; systemctl --user restart owner-dash-watch")
-    inbox = ROOT / args.project / "inbox.jsonl"
-    for line in inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else []:
-        d = json.loads(line)
-        out.append(f"owner-dash: the owner chose {d['action']} for {d['kind']} {d['name']} at {d['version']} ({d['at']}); "
-                   f"act on it, then: owner-dash --project {args.project} ack {d['kind']} {d['name']}")
+    for project in projects:
+        inbox = ROOT / project / "inbox.jsonl"
+        for line in inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else []:
+            d = json.loads(line)
+            out.append(f"owner-dash: the owner chose {d['action']} for {d['kind']} {d['name']} at {d['version']} "
+                       f"({d['at']}); act on it, then: owner-dash --project {project} ack {d['kind']} {d['name']}")
     print("\n".join(out), end="\n" if out else "")
 
 
