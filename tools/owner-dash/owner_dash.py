@@ -1130,10 +1130,62 @@ def serve(args):
     ThreadingHTTPServer(("0.0.0.0", args.port), Handler).serve_forever()
 
 
+WAKE_AFTER, WAKE_EVERY = 180, 1800
+POWERSHELL = Path("/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe")
+TOAST = """$t = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+$x = $t.GetElementsByTagName('text'); [void]$x.Item(0).AppendChild($t.CreateTextNode('owner-dash'))
+[void]$x.Item(1).AppendChild($t.CreateTextNode('{text}'))
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}}\\WindowsPowerShell\\v1.0\\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($t))"""
+
+
+def inbox_lines(project):
+    inbox = ROOT / project / "inbox.jsonl"
+    return [f"owner-dash: the owner chose {d['action']} for {d['kind']} {d['name']} at {d['version']} ({d['at']}); "
+            f"act on it, then: owner-dash --project {project} ack {d['kind']} {d['name']}"
+            for d in map(json.loads, inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else [])]
+
+
+def notify(text):
+    """A Windows toast for the owner; nothing off WSL."""
+    if POWERSHELL.is_file():
+        subprocess.run([str(POWERSHELL), "-NoProfile", "-Command", TOAST.format(text=text.replace("'", "''"))],
+                       cwd="/mnt/c", capture_output=True, timeout=30)
+
+
+def wake(project, woken):
+    """An approval waiting over WAKE_AFTER seconds while the session last told about it shows no heartbeat: resume that
+    session headless with the approvals as its prompt, and tell the owner. At most once per WAKE_EVERY seconds, so a
+    session that exits before finishing (a suite still running) is woken again until every approval is acked."""
+    base, lines = ROOT / project, inbox_lines(project)
+    inbox, mark = base / "inbox.jsonl", base / "wake.json"
+    if not lines or time.time() - inbox.stat().st_mtime < WAKE_AFTER:
+        return
+    if mark.is_file() and time.time() - mark.stat().st_mtime < WAKE_EVERY:
+        return
+    session = json.loads((base / "session.json").read_text(encoding="utf-8")) if (base / "session.json").is_file() else None
+    if session:
+        beat = ROOT / "live" / f"{Path(session['file']).stem}.beat"
+        if beat.is_file() and time.time() - beat.stat().st_mtime < WAKE_AFTER:
+            return
+    if session and Path(session["file"]).is_file():
+        prompt = "\n".join(["The owner approved these while this session was down. Act on each now, then ack it:", *lines])
+        with (base / "wake.log").open("a", encoding="utf-8") as log:
+            woken.append(subprocess.Popen(["omp", "--resume", session["file"], "--cwd", session["cwd"], "--max-time", "90m",
+                                           "-p", prompt], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                          start_new_session=True))
+        what = "the session was down, so it was resumed"
+    else:
+        what = "no session is known to resume; start one"
+    mark.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "what": what}), encoding="utf-8")
+    print(f"owner-dash: {project}: {len(lines)} approval(s) waiting; {what}", flush=True)
+    notify(f"{project}: {len(lines)} approval(s) waiting; {what}")
+
+
 def watch(args):
-    """Copy each project's new approval rows into its inbox.jsonl until acked. A per-project cursor survives restarts;
-    a project seen for the first time starts at its current end, so history is not replayed. Chat approvals are recorded
-    by the orchestrator itself and are skipped."""
+    """Copy each project's new approval rows into its inbox.jsonl until acked, and wake the session when one waits. A
+    per-project cursor survives restarts; a project seen for the first time starts at its current end, so history is not
+    replayed. Chat approvals are recorded by the orchestrator itself and are skipped."""
+    woken = []
     while True:
         for log in ROOT.glob("*/approvals.jsonl"):
             lines, cursor = log.read_text(encoding="utf-8").splitlines(), log.with_name("watch.cursor")
@@ -1144,17 +1196,24 @@ def watch(args):
                     inbox.writelines(line + "\n" for line in new)
                 print(f"owner-dash: {log.parent.name}: {len(new)} new approval row(s)", flush=True)
             cursor.write_text(str(len(lines)), encoding="utf-8")
+            wake(log.parent.name, woken)
+        woken[:] = [p for p in woken if p.poll() is None]
         (ROOT / "watch.heartbeat").write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
         time.sleep(args.every)
 
 
 def turn(args):
     """One line per thing the orchestrator must act on before anything else: the dashboard or the watcher down, or an
-    approval in the inbox not yet acted on. Outside a dashboard project's checkout, every project's inbox is checked."""
+    approval in the inbox not yet acted on. Outside a dashboard project's checkout, every project's inbox is checked.
+    With --session (the omp hook passes its session file each minute), it leaves that session's heartbeat, and a project
+    whose approvals it reports remembers the session as the one `watch` resumes when it goes quiet."""
     projects = ([args.project] if (ROOT / args.project).is_dir()
-                else [p.name for p in ROOT.iterdir() if p.is_dir()] if ROOT.is_dir() else [])
+                else [p.name for p in ROOT.iterdir() if p.is_dir() and p.name != "live"] if ROOT.is_dir() else [])
     if not projects:
         return
+    if args.session:
+        (ROOT / "live").mkdir(exist_ok=True)
+        (ROOT / "live" / f"{Path(args.session).stem}.beat").touch()
     out, served = [], ROOT / "serve.json"
     port = json.loads(served.read_text(encoding="utf-8"))["port"] if served.is_file() else 8765
     try:
@@ -1165,11 +1224,11 @@ def turn(args):
     if not beat.is_file() or time.time() - beat.stat().st_mtime > 60:
         out.append("owner-dash: the approval watcher is not running; systemctl --user restart owner-dash-watch")
     for project in projects:
-        inbox = ROOT / project / "inbox.jsonl"
-        for line in inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else []:
-            d = json.loads(line)
-            out.append(f"owner-dash: the owner chose {d['action']} for {d['kind']} {d['name']} at {d['version']} "
-                       f"({d['at']}); act on it, then: owner-dash --project {project} ack {d['kind']} {d['name']}")
+        lines = inbox_lines(project)
+        if lines and args.session:
+            (ROOT / project / "session.json").write_text(
+                json.dumps({"file": args.session, "cwd": args.session_cwd or str(Path.cwd())}), encoding="utf-8")
+        out += lines
     print("\n".join(out), end="\n" if out else "")
 
 
@@ -1188,6 +1247,7 @@ Description={description}
 
 [Service]
 ExecStart={command}
+Environment="PATH={path}"
 Restart=always
 RestartSec=5
 
@@ -1203,9 +1263,11 @@ def install(args):
     command = here.parent.parent / "bin" / "owner-dash"
     units.mkdir(parents=True, exist_ok=True)
     (units / "owner-dash.service").write_text(
-        UNIT.format(description="Owner dashboard", command=f"{command} serve --port {args.port}"), encoding="utf-8")
+        UNIT.format(description="Owner dashboard", command=f"{command} serve --port {args.port}", path=environ["PATH"]),
+        encoding="utf-8")
     (units / "owner-dash-watch.service").write_text(
-        UNIT.format(description="Owner dashboard approval watcher", command=f"{command} watch"), encoding="utf-8")
+        UNIT.format(description="Owner dashboard approval watcher", command=f"{command} watch", path=environ["PATH"]),
+        encoding="utf-8")
     hook = Path.home() / ".omp/agent/hooks/pre/owner-dash-turn.ts"
     hook.parent.mkdir(parents=True, exist_ok=True)
     hook.write_text(f'export {{ default }} from "{here / "omp_turn_hook.ts"}";\n', encoding="utf-8")
@@ -1264,8 +1326,10 @@ def main():
         p.add_argument("kind", choices=(*KINDS, "matrix"))
         p.add_argument("rest", nargs="*")
     sub.add_parser("serve").add_argument("--port", type=int, default=8765)
+    p_turn = sub.add_parser("turn", help="what to act on before anything else this turn; silent when all is well")
+    p_turn.add_argument("--session", help="the omp session file asking (heartbeat; the session watch resumes)")
+    p_turn.add_argument("--session-cwd")
     sub.add_parser("watch").add_argument("--every", type=int, default=10)
-    sub.add_parser("turn", help="what to act on before anything else this turn; silent when all is well")
     p_ack = sub.add_parser("ack", help="an inbox approval has been acted on")
     p_ack.add_argument("kind", choices=("pr", "brief"))
     p_ack.add_argument("name")

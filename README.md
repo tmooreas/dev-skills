@@ -79,8 +79,12 @@ user services that start at boot and restart on failure (WSL needs `systemd=true
 linger on itself, no sudo where polkit allows it, and works from a shell with no user bus), and installs an omp hook in `~/.omp/agent/hooks/pre/`. The watcher copies each new dashboard
 approval into `<project>/inbox.jsonl`. `owner-dash turn` prints one line per thing the orchestrator must act on
 first, a service down or an inbox approval, and nothing when all is well; the hook runs it before every main-session
-prompt and every minute, and starts a turn when something appears. `owner-dash ack pr|brief <N|name>` clears an
-inbox approval once acted on.
+prompt and every minute, and starts a turn when something appears; outside a project's checkout it reports every
+project's inbox. The hook passes its session file, which leaves a heartbeat and makes that session the one the watcher
+wakes: an approval waiting over 3 minutes while that session has no heartbeat resumes it headless
+(`omp --resume <file> -p`, 90-minute cap) with the approvals as its prompt, at most every 30 minutes until all are
+acked, and shows the owner a Windows toast; with no known session, the toast alone says to start one.
+`owner-dash ack pr|brief <N|name>` clears an inbox approval once acted on.
 
 ## Tracker collector and local verification
 

@@ -10,6 +10,7 @@ const BIN = fileURLToPath(new URL("../../bin/owner-dash", import.meta.url));
 interface Ctx {
 	cwd: string;
 	agent?: { kind: "main" | "sub" };
+	sessionManager: { getSessionFile(): string | undefined };
 	setInterval(fn: () => Promise<void>, ms: number): unknown;
 }
 interface Message {
@@ -26,9 +27,12 @@ interface Api {
 	sendMessage(message: Message, options: { deliverAs: "aside"; triggerTurn: boolean }): void;
 }
 
-function check(cwd: string): Promise<string> {
+// The session file doubles as a heartbeat and names the session `owner-dash watch` resumes if this one goes quiet.
+function check(ctx: Ctx): Promise<string> {
 	const { promise, resolve } = Promise.withResolvers<string>();
-	execFile(BIN, ["turn"], { cwd, timeout: 120_000 }, (err, stdout) =>
+	const file = ctx.sessionManager.getSessionFile();
+	const args = file ? ["turn", "--session", file, "--session-cwd", ctx.cwd] : ["turn"];
+	execFile(BIN, args, { cwd: ctx.cwd, timeout: 120_000 }, (err, stdout) =>
 		resolve(String(stdout).trim() || (err ? `owner-dash turn failed: ${err.message}` : "")),
 	);
 	return promise;
@@ -39,7 +43,7 @@ export default function (pi: Api): void {
 	pi.on("session_start", async (_event, ctx) => {
 		if (ctx.agent?.kind !== "main") return;
 		ctx.setInterval(async () => {
-			const out = await check(ctx.cwd);
+			const out = await check(ctx);
 			if (out && out !== last) {
 				pi.sendMessage({ customType: "owner-dash", content: out, display: true }, { deliverAs: "aside", triggerTurn: true });
 			}
@@ -48,7 +52,7 @@ export default function (pi: Api): void {
 	});
 	pi.on("before_agent_start", async (event, ctx) => {
 		if (ctx.agent?.kind !== "main" || event.reason === "revive") return undefined;
-		last = await check(ctx.cwd);
+		last = await check(ctx);
 		return last ? { message: { customType: "owner-dash", content: last, display: true } } : undefined;
 	});
 }
