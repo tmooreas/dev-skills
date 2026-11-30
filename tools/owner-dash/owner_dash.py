@@ -1022,7 +1022,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parts = [unquote(p) for p in self.path.split("?")[0].split("/")]
         parts = [p for p in parts if p and p not in (".", "..") and "/" not in p]
-        if not parts:
+        projects = [p.name for p in ROOT.iterdir() if p.is_dir()] if not parts else []
+        if len(projects) == 1:
+            parts = projects
+        elif not parts:
             return self.send(page(None, "owner-dash", "<p>Pick a project above.</p>"))
         if parts == ["static", "htmx.min.js"]:
             return self.send(HTMX.read_text(encoding="utf-8"), kind="text/javascript; charset=utf-8")
