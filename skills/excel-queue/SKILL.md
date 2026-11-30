@@ -78,6 +78,12 @@ them first), or that the Excel check failed, which blocks recovery.
   Task Manager, then release again.
 - Run the script from the dev-skills checkout; edit it only here, in this repository,
   with its tests. There is no installed copy.
+- An orchestrating session runs a multi-step Excel loop (build, check, capture, verify,
+  render) inside one subagent, not inline. The subagent takes the turns and reads the
+  logs, then returns results only: exit codes, pass counts, the figures asked for. The
+  main thread keeps decisions. Inline, one esr template build compacted the main thread 4
+  times in 72 minutes, with edit errors after each; as subagents, the same loops cost $1-4
+  each (owner 2026-11-30).
 
 ## Guarantees
 
