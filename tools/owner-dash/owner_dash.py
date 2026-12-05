@@ -696,15 +696,20 @@ OPEN = {}
 
 
 def open_prs(base):
-    """The project's open PR numbers, asked of GitHub at most once a minute; None when unknown."""
+    """The project's open PR numbers, asked of GitHub at most once a minute; the last answer stands while GitHub is
+    slow or failing, so a page never waits on it for more than a few seconds."""
     saved = base / "repo.txt"
     if not saved.is_file():
         return None
     asked, numbers = OPEN.get(base, (0, None))
     if time.time() - asked > 60:
-        out = subprocess.run(["gh", "pr", "list", "-R", saved.read_text(encoding="utf-8").strip(), "--state", "open",
-                              "--limit", "1000", "--json", "number", "--jq", ".[].number"], capture_output=True, text=True)
-        numbers = None if out.returncode else set(out.stdout.split())
+        try:
+            out = subprocess.run(["gh", "pr", "list", "-R", saved.read_text(encoding="utf-8").strip(), "--state",
+                                  "open", "--limit", "1000", "--json", "number", "--jq", ".[].number"],
+                                 capture_output=True, text=True, timeout=8)
+            numbers = numbers if out.returncode else set(out.stdout.split())
+        except subprocess.TimeoutExpired:
+            pass
         OPEN[base] = (time.time(), numbers)
     return numbers
 
@@ -1217,7 +1222,7 @@ def turn(args):
     out, served = [], ROOT / "serve.json"
     port = json.loads(served.read_text(encoding="utf-8"))["port"] if served.is_file() else 8765
     try:
-        urlopen(f"http://localhost:{port}/", timeout=3).close()
+        urlopen(f"http://localhost:{port}/static/htmx.min.js", timeout=3).close()
     except OSError as e:
         out.append(f"owner-dash: the dashboard is not answering on :{port} ({e}); systemctl --user restart owner-dash")
     beat = ROOT / "watch.heartbeat"
