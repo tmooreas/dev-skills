@@ -1178,7 +1178,7 @@ def wake(project, woken):
             woken.append(subprocess.Popen(["omp", "--resume", session["file"], "--cwd", session["cwd"], "--max-time", "90m",
                                            "-p", prompt], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                           start_new_session=True))
-        what = "the session was down, so it was resumed"
+        what = "the session was down, so a resume was started"
     else:
         what = "no session is known to resume; start one"
     mark.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "what": what}), encoding="utf-8")
@@ -1202,6 +1202,10 @@ def watch(args):
                 print(f"owner-dash: {log.parent.name}: {len(new)} new approval row(s)", flush=True)
             cursor.write_text(str(len(lines)), encoding="utf-8")
             wake(log.parent.name, woken)
+        for failed in [p for p in woken if p.poll()]:
+            what = f"the session resume failed (exit {failed.returncode}); see */wake.log and start the session by hand"
+            print(f"owner-dash: {what}", flush=True)
+            notify(what)
         woken[:] = [p for p in woken if p.poll() is None]
         (ROOT / "watch.heartbeat").write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
         time.sleep(args.every)
