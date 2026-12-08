@@ -57,8 +57,7 @@ timeout <outer-seconds> omp -p --model <review-model> --thinking low \
   --tools read,bash,grep,glob,lsp,write @<task-packet>
 ```
 
-The packet must name this canonical policy and the project's review drill and
-mandatory safety contracts, because automatic rules/skills were disabled.
+The packet must name the project's review drill and mandatory safety contracts, because automatic rules/skills were disabled.
 `write` is permitted only for the named report artifact, not source edits. A bash
 allowlist in prose is **not** a filesystem/network sandbox; use existing wrappers
 or approval controls when the environment requires enforcement. Read-only git
