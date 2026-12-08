@@ -34,6 +34,8 @@ Read the target project's AGENTS.md, CLAUDE.md or equivalent instructions,
 architecture contracts, acceptance criteria and review rules first. Product
 commands, source policies, complexity/size limits and production permissions
 come from that project, not from the repository this skill originated in.
+Read `projects/<repository-name>.md` next to this file when it exists; it adds that
+project's review questions and stores.
 Use [tracker](../tracker/SKILL.md) for orchestration bounds, handoffs and approval
 queues; this skill owns review rigor, not dispatch or merge authority.
 
@@ -77,7 +79,7 @@ and return the full invariant/finding list; never automatically spin more rounds
 
 ## 0. Context before code: eight questions
 
-Open the verdict with concrete answers:
+After the sweep result, the verdict gives concrete answers:
 1. Is the proposed behavior right for the customer, not just the ticket?
 2. What already owns this decision, identity, calculation or configuration?
 3. What weaker or duplicate rule does this replace? If it adds a second owner,
@@ -91,7 +93,8 @@ Open the verdict with concrete answers:
    neutral existing debt, or new debt the target must undo; cite the contract.
 8. **Does the diff do exactly what was asked, no less and no more, and is every new
    line needed?** (owner 2026-11-23). Answer against the owner's request verbatim,
-   which the review brief carries; without it the verdict is NOT_REVIEWED. List each
+   which the review brief carries; without it the verdict is NOT_REVIEWED. Name the
+   approved brief or issue (owner 2026-11-12). List each
    part of the request the diff misses, each change it makes that was not asked, and
    each new line that could go. A miss or an unasked change blocks; a removable line
    is a finding.
@@ -272,15 +275,9 @@ architecture-fit answers beside the net-value call; don't hide findings in prose
 
 ## 7. Final verdict and exact-head gate
 
-Every verdict answers three questions first, each yes or no with its evidence
-(file:line, cell or brief line). Any yes blocks a PASS (owner 2026-11-12):
-
-1. **Is any number typed where it could be a formula back to the source rows?** A
-   value written as a constant into an output (a workbook cell, a deck figure, a
-   report total) that a formula or reference to the rows it came from could carry.
-2. **Is anything in the PR outside the approved brief or issue?** Name the brief;
-   each change either traces to a line of it or is outside it.
-3. **Does the PR fix more than one issue?** See the authority section's one-issue rule.
+A verdict reads in this order: the verdict line (PASS, BLOCKED or NOT_REVIEWED at the
+exact head), the real-data sweep result, the section 0 answers with the project
+adapter's questions, then findings.
 
 Report exact head/base, implementer and reviewer identities, executed commands and
 results, runtime readback, mutations/probes, historical method, ranked findings

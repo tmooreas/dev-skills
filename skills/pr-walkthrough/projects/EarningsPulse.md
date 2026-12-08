@@ -39,8 +39,8 @@ does not restate their full text.
 - Section 5 uses a real run: the replay (`ep-dev replay-compare --base origin/main --head
   <sha>`), the digest sweep, or a `$0` run of the changed command. Quote figures from the
   staged files or the rendered surface, never from the code's own constants.
-- Section 7 adds the GPT review with passes 1c (second owners) and 1d (extraction
-  antipatterns) itemized, the replay result, the digest-sweep counts with their cause, and
+- Section 7 adds the GPT review with review-pr sections 1 (second owners) and 6 (red
+  flags) itemized, the replay result, the digest-sweep counts with their cause, and
   any paid held-out sample (its cap and spend).
 - Section 7 also states the forward-looking ruling: changes on new runs are the target;
   historical runs are regression evidence only, so report their changes without treating

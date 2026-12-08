@@ -8,7 +8,7 @@ only EarningsPulse's specifics; generic orchestration policy stays in the skill.
 - The reviewer of Claude-written code is GPT/Codex (`omp -p --model openai-codex/...`).
   A Claude or Opus verdict on Claude code is self-grading, not a review; it never goes to
   the owner as a PASS.
-- A GPT review runs review-pr passes 1c (second owners) and 1d (extraction antipatterns)
+- A GPT review runs review-pr sections 1 (second owners) and 6 (red flags)
   item by item, plus held-out cases it writes itself. Findings go back to the implementer
   as the broken invariant plus ONE example; the reviewer keeps the rest private.
 - Every check a fix adds is labelled STRUCTURE, IDENTITY, CROSS-SOURCE or ACCEPT + MEASURE

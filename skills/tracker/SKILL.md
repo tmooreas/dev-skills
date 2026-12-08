@@ -362,13 +362,14 @@ and ledger every approval you act on.
 - **A PR approval holds at one exact head** (`approvals` shows it as `current`). Ask
   for it only after a full pr-walkthrough of that head (owner 2026-10-08). Once given,
   merge when the gate passes; do not ask again.
-- **After a rebase or merge from main** the approval carries only when a machine diff
-  proves nothing was added: `git range-diff` shows every commit `=`, or the diff of the
-  PR's own diff only removes lines (owner 2026-11-05), or a conflict was resolved by
-  keeping both sides' lines byte-identical with no line written by hand (owner
-  2026-11-09). Merge through the gate and send a one-line note. Any line written or
-  changed by hand needs a new approval: show those lines to the owner as before/after
-  text, or as a delta walkthrough (e.g. DPA #507: one hand-merged paragraph).
+- **After a rebase or merge from main** the approval carries when the PR's own diff
+  against main is unchanged (`git range-diff` shows every commit `=`), or the diff of
+  the PR's own diff only removes lines (owner 2026-11-05), or every conflict was
+  resolved by keeping both sides and the full suite still passes (owner 2026-11-12).
+  Check it, don't assume it. Merge through the gate and send a one-line note. A
+  resolution that changes the PR's own logic needs a new approval: show those lines to
+  the owner as before/after text, or as a delta walkthrough (e.g. DPA #507: one
+  hand-merged paragraph). This is the one statement of the rule; pr-matrix follows it.
 - **An approved PR gets no new commits** beyond that carry-over. A follow-up change,
   even one the owner asks for while approving, is its own PR, stacked if it needs the
   first (e.g. DPA #503 approved, its relabel became #518).

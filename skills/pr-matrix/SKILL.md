@@ -68,11 +68,8 @@ score first. Every PR waiting on the owner is in it: no second "also ready" tabl
 `put(after={N: M})` adds a declared order or a conflict fixed in the later PR. An approved PR leaves the table (owner
 2026-11-09, "theyre beyond me so dont need to be there anymore"). One line above the
 table, "Approved, merging (nothing needed from you)", lists them in merge order with
-what each waits on. An approval carries over a merge from main or a rebase when the PR's own
-diff against main is unchanged, or when every conflict was resolved by keeping both sides and
-the full suite still passes (owner 2026-11-12, "if theres no changes in the rebase i dont need
-to re approve it ... or if the changes are additive only"); check it, don't assume it. Only a
-resolution that changes the PR's own logic needs a re-look, and such a PR goes back into the
+what each waits on. Whether an approval carries over a merge from main or a rebase is decided
+by tracker's "Owner approvals". A PR that needs a re-look goes back into the
 table only once it is ready to act on; a PR the owner should not act on yet never sits in the
 table (owner 2026-11-09, "dont put it where stuff im supposed to approve goes").
 The tracker merges in that order; an approved PR waits behind an unapproved one it
