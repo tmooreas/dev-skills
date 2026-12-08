@@ -16,7 +16,8 @@ deal's folder. No GitHub writes.
 
 ## Memory (WSL out-of-memory crash, 2026-10-08)
 
-/tmp is a 7.7 GB RAM disk on this machine, shared with the esr project's agents. Scratch worktrees, venvs, temp deal copies and pytest's basetemp go under `~/scratch` (launch workers with `TMPDIR=~/scratch/tmp`), never /tmp. pytest runs with `-n 4` at most, never `-n auto`. Load one large workbook at a time. Smokes copy deals to `~/scratch`, not `/tmp`.
+The tracker adapter's Memory section (`../../tracker/projects/datapack-agent.md`) applies to
+walkthroughs.
 
 ## Prepare
 
@@ -74,9 +75,10 @@ deal's folder. No GitHub writes.
 
 ## Extra antipatterns
 
-- **New code comments:** owner position (`dev/DESIGN_agentic_practices.md` §7, §12): every PR must net REMOVE comments (owner 2026-10-26): `#` comments plus docstring lines, added minus removed, < 0 (`python3 ~/dev-skills/tools/ccount.py BASE HEAD`). 0 is a defect to fix before the walkthrough, not "net zero, fine". Allowed only: constraint comments ("do not remove", an external constraint with proof). Everything else becomes a name, a test name or a line in a `dev/` design doc. Report the count in section 9 as a signed number for comments and docstrings separately.
-  Exempt (owner 2026-11-05): a PR that changes no code file reports "comments 0 (no code)".
-  Exempt (owner 2026-11-12): when the files a PR touches hold no comments or docstrings left to remove and the PR adds none, it reports "comments 0 (touched files have none)"; never edit an untouched file to get below zero.
+- **New code comments:** the tracker adapter's dev checks hold the rule and its exemptions
+  (net removal, counted with `tools/ccount.py`). A count of 0 without an exemption is a defect
+  to fix before the walkthrough. Report the count in section 9 as a signed number for comments
+  and docstrings separately.
 
 - **Proof on clean synthetic data only:** NovaTech has calendar years, monthly rows,
   January customer starts, no missing values. A change touching periods, fiscal years,
@@ -94,18 +96,13 @@ deal's folder. No GitHub writes.
   or which of two values wins, e.g. the deleted GP classifier ("sporadic" mismatch
   rewritten, "systematic" kept; owner 2026-10-09: "a really bad plausibility band
   antipattern"). The deal's declaration or the associate at CP1 decides; code flags.
-- **Duplication (a second home for something that exists):** for every function,
-  constant, list or writer the PR adds, extracts or gives a new caller, search by
-  **what it does**, not by its name: the file path it reads (`02_intermediate`,
-  `read_parquet`), the operation (`itertuples` -> `ws.append`, `ws.cell` loops), the
-  literal set (the six table names). A reviewer PASS and an inventory hit on the new
-  name prove nothing about copies under other names. Layer rules hide copies:
-  `emission` may not import `sources` (`tests/test_architecture.py` `PERMITTED`), so
-  an emission module reimplements a sources helper instead of the helper moving to
-  `utils`/`providers`. Report each copy found with file:line, whether this PR adds,
-  extends or merely moves it, and where the one owner should live. Missed on #214
-  (owner 2026-10-12: `_load_parquet_table` next to three other readers of the same
-  parquet files; "vigilance and completeness").
+- **Duplication:** review-pr section 1's search by operation, in DPA's words: the file path
+  read (`02_intermediate`, `read_parquet`), the operation (`itertuples` -> `ws.append`,
+  `ws.cell` loops), the literal set (the six table names). Layer rules hide copies here:
+  `emission` may not import `sources` (`tests/test_architecture.py` `PERMITTED`), so an
+  emission module reimplements a sources helper instead of the helper moving to
+  `utils`/`providers`. Missed on #214 (owner 2026-10-12: `_load_parquet_table` next to
+  three other readers of the same parquet files).
 - **Deal folder writes:** code or tests writing into `Deals/` (only the two listed
   synthetic deals are committed, with the owner's per-change exception).
 - **Refusals without a record:** a deliberate stop that exits non-zero without

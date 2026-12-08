@@ -175,7 +175,7 @@ metric ... wkthrus should advertise that early"). Example: `Code + skill lines: 
      what the code currently outputs, a golden rebaked to match, or a test asserting
      behaviour that should not exist (a silent default, a wrong sign, a swallowed
      error) makes the bug permanent. If you find one, stop as for an antipattern.
-9. **Antipattern check:** go through every item below, plus the adapter's, and say
+9. **Antipattern check:** go through every row of the checklist below, plus the adapter's, and say
    "clean" with the reason, or stop as above. Under "Judgments in code:", list each place
    the code decides something and who owns that decision.
    Then answer **"Is it overengineered?"** in a few lines, naming each piece you would
@@ -209,55 +209,9 @@ and push it (see "Keeping this skill current").
 
 ## Antipattern checklist
 
-Check each item against the diff.
-
-- **Code deciding what data means:** regex or keyword lists over prose, labels, column
-  or sheet names; vocabulary lists; magnitude or unit thresholds; guessing from names.
-  The model judges meaning; code validates typed values.
-- **Events recognized from printed text:** anything that parses the system's own
-  output (banners, log lines, SVG text, number formats) instead of reading a typed record.
-- **Structure dropped, then re-parsed:** a typed value (a record field, a key, an id, a
-  cell address, a unit, a date, a source) gets flattened or dropped on the way through:
-  into prose, a log line, a formatted string, a filename or a summary. Then a later step
-  needs it and recovers it with a parser over that text, which breaks on the first
-  unusual case. Trace each value the change consumes back to where it was last typed.
-  If a typed form existed upstream, the fix is to carry it through (an output field, a
-  record key), never to parse it back. Flag it as well when the change itself drops a
-  field that a known later consumer will need.
-- **Consumes what nothing produces:** every input the change reads has a real producer
-  on main or in this PR's stack.
-- **Positions instead of keys:** row/column offsets, sheet order, list index where an id
-  or key exists.
-- **Fail-open:** missing, unknown or unparseable input silently becomes a default, zero,
-  "full", PASS or an empty list instead of a refusal or NA. This includes evidence that
-  was named but not found.
-- **Duplicate owner:** a second home for a rule, list or parser that already exists
-  (check with the project's inventory tool, grep or LSP references).
-- **Special cases:** behaviour keyed to a test fixture, a customer name or one incident.
-- **Tests that pin wording/wiring:** asserting message text, formula strings or call
-  forwarding instead of behaviour; goldens rebaked to hide a change.
-- **Dead or half-done code:** stubs, unused flags, unfinished cutover.
-- **Unneeded backward compatibility:** on a greenfield project, any shim, alias,
-  fallback, legacy reader, dual path or migration kept for the project's own earlier
-  formats, templates, commands or records. It is allowed only with a proven, stated
-  customer need: who depends on the old form, and why they can't move. Otherwise the
-  old path is deleted in the same change and every caller migrated, with no coding or
-  review time spent keeping it alive.
-- **Built what nobody asked for:** list each part of the PR next to what asked for it
-  (the owner's words, the issue's stated problem, an approved spec). A part with no
-  asker (an extra comparison, statistics, a framework, an option, a generalization) is
-  an antipattern: stop and propose cutting it, rather than walking it through or
-  offering to keep it.
-- **Departing from a source we adopted:** when the project adopts someone else's artifact
-  (a model template, a spec, a reference implementation), it does what the source does.
-  Where the source's intent is unclear, ask the owner. Where its implementation is wrong
-  (it contradicts its own labels, structure or checks: a wrong reference, a hardcoded
-  value, a unit bug, a failing check), fix the implementation only, keeping its intent.
-  Adapting it to our tooling (names, typed inputs, readable checks) is allowed. Anything
-  else is an antipattern: a feature or convention the source lacks, "better" practice,
-  or simplifying or dropping one of its features. Classify each change to the source as
-  matches source / implementation fix (with evidence) / unclear (owner decides) /
-  beyond source (revert).
+The list is `../review-pr/red-flags.md`: read it and check each row against the diff,
+then the adapter's extra antipatterns. For "Structure dropped, then re-parsed", trace
+each value the change consumes back to where it was last typed.
 
 ## Rules
 

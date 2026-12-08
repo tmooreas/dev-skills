@@ -63,18 +63,10 @@ A skill invocation is not approval of any PR or a production action.
    reintroduce its findings as functional blockers. Operational run bounds still
    apply. A real structural dependency on deferred work must be reported; propose
    a functional-only cutover or wait, never silently drop necessary functionality.
-5. Greenfield projects carry no backward compatibility with their own past. Task
-   packets, implementations and reviews spend no time on shims, aliases,
-   fallbacks, legacy readers, dual paths or migrations for the project's earlier
-   formats, templates, commands or records. That holds unless a proven, stated
-   customer need exists: who depends on the old form, and why they can't move.
-   Replace the old path, delete it in the same change and migrate every caller.
-6. An adopted source (someone else's template, spec or reference implementation) is
-   followed as written. Task packets say so: do what the source does; ask the owner
-   where its intent is unclear; where its implementation is wrong (it contradicts its
-   own labels, structure or checks), fix the implementation only. Adaptation to our
-   tooling is allowed. No features, conventions, "better" practice or simplification
-   beyond the source without the owner's approval.
+5. Task packets, implementations and reviews follow review-pr's red flags
+   (`../review-pr/red-flags.md`). Two of them shape every packet: a greenfield project
+   keeps no backward compatibility with its own past, and an adopted source (someone
+   else's template, spec or reference implementation) is followed as written.
 
 ## Facts, ownership and ledger
 
@@ -260,12 +252,7 @@ box that crashed out of memory on 2026-10-08).
 ## Review and definition-of-done gates
 
 Apply the project's review drill; do not replace it with this orchestration skill.
-Before planning new code, inventory existing capability owners across production
-source, including different names, aliases/re-exports and live callers. Every new
-helper/predicate/parser/IO adapter must name the existing owner and reuse/removal
-or evidence-backed distinction. Same-name repeats are leads, not proof. Scrutinize
-JSONL append semantics, parsing and retry wrappers; moved code is not all new code.
-Material second-owner/framework debt is not cured by passing numeric tests.
+Before planning new code, run review-pr section 1's inventory of existing owners.
 
 Require observable behavior: reproduce the reported defect before a fix; execute
 the changed consumer path after it, then read the actual CLI/UI/artifact output.
