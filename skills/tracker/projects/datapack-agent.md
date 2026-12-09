@@ -99,13 +99,8 @@ owner-approval rules apply. Here:
 - Size: `python dev/check_pr_size.py <base> <head> --pr N`: 300 counted lines (owner
   2026-11-12; data fixtures under dev/evals/chat/frozen/, tests/golden/, tests/fixtures*/
   are not counted; PRs already open then keep 400; older exceptions are recorded per PR).
-- Scope (owner 2026-11-05): one PR solves one issue or implements at most one feature.
-  Briefs name that one issue or feature; anything else found on the way is an issue,
-  not more commits. A bug already on main is fixed in this PR only if the PR causes or
-  worsens it. Review fix rounds that outgrow the size limit or the one issue end in a split.
-  A review finding that is a different defect from the PR's issue is its own PR (stacked if
-  it needs this one), even when this PR exposed it (owner 2026-11-07, on #393: `_row`
-  pairing and the CP1 reject hole should have been two PRs).
+- Scope: review-pr's one-issue rule (owner 2026-11-05, 2026-11-07 on #393). Briefs name that
+  one issue or feature; anything else found on the way is an issue, not more commits.
 - Focused tests and their output; a result without them is NOT_REVIEWED.
 
 ## Paths
