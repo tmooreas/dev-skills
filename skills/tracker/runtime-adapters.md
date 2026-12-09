@@ -138,6 +138,6 @@ API: use the scoped job or explicit continuation described above.
 Validate edits through the installed skill loader and prompt builder, plus CLI
 help, without launching a model. Test native discovery and canonical realpath
 identity, not merely frontmatter text. The legacy collector can be smoked with a
-read-only PR lookup. This skill adds no service, launcher, automated merge gate,
+read-only PR lookup. This skill adds no launcher, automated merge gate,
 CI enforcement or model-context cap. Permissions, job limits and evidence gates
 remain orchestration discipline unless existing runtime controls enforce them.

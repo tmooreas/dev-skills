@@ -6,13 +6,6 @@ suppliers, pipeline, census) into an Excel datapack with live formulas, a draft 
 chat answers. Excel on native Windows is the numeric authority for formulas; the
 formula engine (`extract/formula_engine`) is the fast reader.
 
-## Length (owner, 2026-10-13)
-
-Small PRs (prose-only, comment strips, rebases, roughly ≤100 changed lines with no new
-behaviour) get a short walkthrough: what changed and why, the proof (outputs by path),
-the risks, comment count, and the ask. The full 12-section form is for PRs that change
-behaviour or outputs.
-
 ## Safety
 
 From WSL, Excel/COM tests and `powershell.exe` run on the owner's real desktop. A
@@ -36,8 +29,8 @@ deal's folder. No GitHub writes.
   (`definition.py` facts, `calculator.py` data, `layout.py` the tab).
 - Reviews: `/mnt/c/CodeProjects/_dpa_scratch/owner_review/lanes/<lane>/` (review and
   result files, dated sections; match the head SHA).
-- Size: `python dev/check_pr_size.py <base> <head> --pr N` (400-line limit since owner
-  2026-11-03; PRs open then keep 800). Reuse: `python dev/tools/inventory.py --grep <name>`.
+- Size: `python dev/check_pr_size.py <base> <head> --pr N` (the limit is in the tracker
+  adapter's dev checks). Reuse: `python dev/tools/inventory.py --grep <name>`.
 - Read typed records, never printed banners: run records `<deal>/Logs/runs/<id>.json`
   (`exit_code`, `refused`, `outputs`, `result`), `result.qf_results`,
   `result.failed_builds[i].facts`, carry-forward records.
@@ -90,7 +83,7 @@ deal's folder. No GitHub writes.
   partial years, missing gross profit, customer ids or units needs the RTS-shape
   fixture or an edited copy, not NovaTech alone.
 - **Full years or periods read from a format:** anything deciding full/partial years,
-  fiscal years or units from a number-format string or header text (B1).
+  fiscal years or units from a number-format string or header text.
 - **Lost money:** a tab whose Total does not equal the cube's revenue for the same
   period, or whose Check cells are blank, or that wraps cohort/data cells in
   `IFERROR(...,0)`.
