@@ -54,8 +54,12 @@ Example bounded read-only review launch, with an explicit task packet:
 timeout <outer-seconds> omp -p --model <review-model> --thinking low \
   --max-time <duration> --cwd <isolated-worktree> --session-dir <job-session-dir> \
   --mode text --no-title --no-pty --no-extensions --no-skills --no-rules \
-  --tools read,bash,grep,glob,lsp,write @<task-packet>
+  --tools read,bash,grep,glob,lsp,write @<task-packet> < /dev/null
 ```
+
+Close stdin (`< /dev/null`) whenever the launch is backgrounded. Otherwise omp can wait in its
+`readPipedInput` startup phase until the outer timeout, with no review run (seen 2026-12-07 on a
+`--resume` delta review).
 
 The packet must name the project's review drill and mandatory safety contracts, because automatic rules/skills were disabled.
 `write` is permitted only for the named report artifact, not source edits. A bash
