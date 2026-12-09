@@ -61,8 +61,7 @@ Close stdin (`< /dev/null`) whenever the launch is backgrounded. Otherwise omp c
 `readPipedInput` startup phase until the outer timeout, with no review run (seen 2026-12-07 on a
 `--resume` delta review).
 
-The packet must name this canonical policy and the project's review drill and
-mandatory safety contracts, because automatic rules/skills were disabled.
+The packet must name the project's review drill and mandatory safety contracts, because automatic rules/skills were disabled.
 `write` is permitted only for the named report artifact, not source edits. A bash
 allowlist in prose is **not** a filesystem/network sandbox; use existing wrappers
 or approval controls when the environment requires enforcement. Read-only git

@@ -233,6 +233,10 @@ box that crashed out of memory on 2026-10-08).
 - Send a small task packet: goal, relevant decisions, head/base, permissions,
   acceptance, known evidence/blockers and exact paths. Workers start without the
   parent's conversation; include required context, not the whole conversation.
+- **Workers do not load orchestration policy** (owner 2026-12-07). Only the orchestrator
+  loads this skill. An implementer or mechanical worker loads no skills: its brief carries
+  its checks and stop rules and names `../review-pr/red-flags.md` to read. A reviewer loads
+  review-pr only.
 - Use ranges, filtered inventories and bounded output. Logs/diffs/reports stay in
   artifacts; workers read the relevant subset. No giant transcript/JSON bundle in
   a prompt and no private reasoning, encrypted provider data, credentials or

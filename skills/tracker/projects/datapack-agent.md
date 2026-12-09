@@ -38,10 +38,13 @@ Workers run in tmux inside WSL (owner 2026-10-08), session `dpa`, one window per
 ~/dev-skills/bin/skills-sync
 tmux new-session -d -s dpa 2>/dev/null
 tmux new-window -d -t dpa -n <lane> "cd <cwd> && TMPDIR=~/scratch/tmp omp -p --model <model> --thinking medium \
-  --mode text --no-title --no-pty --skills tracker,review-pr \
+  --mode text --no-title --no-pty <skills> \
   --tools read,bash,grep,glob,lsp,edit,write,wait --auto-approve --max-time <n>m \
   --session-dir <dir> @<brief> 2>&1 | tee <lane>.out"
 ```
+
+`<skills>` follows the skill's "Context discipline": `--no-skills` for `dpa-impl` and `dpa-mech`,
+`--skills review-pr` for `dpa-review`. No worker loads tracker.
 
 The owner watches with `sudo -u ompreview tmux attach -t dpa`. A window closing means the
 worker exited; its `.out` file and session hold the result.
