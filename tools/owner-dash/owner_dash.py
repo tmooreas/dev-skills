@@ -74,6 +74,10 @@ def put(args):
     body = re.sub(r"\A\s*\*Posted [^*\n]*\*\s*", "", text)
     path.write_text(f"*Posted {stamp}*\n\n{body.strip()}\n", encoding="utf-8")
     print(path)
+    # A new project starts the watcher here, so its first approval is new rather than history the watcher skips.
+    cursor, log = ROOT / args.project / "watch.cursor", ROOT / args.project / "approvals.jsonl"
+    if not cursor.is_file():
+        cursor.write_text(str(len(log.read_text(encoding="utf-8").splitlines()) if log.is_file() else 0), encoding="utf-8")
     folder = path.with_suffix(".files")
     for item in args.attach:
         folder.mkdir(exist_ok=True)
@@ -1188,8 +1192,8 @@ def wake(project, woken):
 
 def watch(args):
     """Copy each project's new approval rows into its inbox.jsonl until acked, and wake the session when one waits. A
-    per-project cursor survives restarts; a project seen for the first time starts at its current end, so history is not
-    replayed. Chat approvals are recorded by the orchestrator itself and are skipped."""
+    per-project cursor survives restarts; `put` starts a new project's cursor, and a project seen for the first time
+    without one starts at its current end, so history is not replayed. Chat approvals are recorded by the orchestrator itself and are skipped."""
     woken = []
     while True:
         for log in ROOT.glob("*/approvals.jsonl"):
