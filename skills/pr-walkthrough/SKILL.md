@@ -248,6 +248,8 @@ one naming the block's own function, then the one also naming its file, then sec
 in the bullet that explains it, and name the file for blocks a bullet covers only by
 usage (imports, call-site swaps). It exits non-zero and lists what is missing; fix
 the text and post again until it passes, then send it in chat.
+In the same turn, post or refresh the project's matrix following pr-matrix's posted-walkthrough
+row rule, so the walkthrough and its approval controls appear on the project home page.
 `owner-dash … check N` refetches the diff at the current head and re-runs the checks.
 When the owner asks for a walkthrough you already wrote and the head has not moved,
 run `owner-dash … show walkthrough N` and paste its text rather than writing it again.
