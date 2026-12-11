@@ -89,6 +89,8 @@ Under the table:
 1. **Your decisions, in order:** the owner's open questions from the tracker's worklist,
    one line each, short ones to answer in chat, bigger ones as briefs (owner 2026-11-09:
    "keep the decisions flowing to me").
+   Link each brief awaiting approval to `/<project>/briefs/<name>.md` in this list;
+   its page holds the approve button. Home has no separate brief listing, only Briefs navigation.
 2. **Parked by you:** what the owner parked; it is not asked again.
 3. **In progress (no decision needed):** the worklist items lanes are working on, in
    plain words.
