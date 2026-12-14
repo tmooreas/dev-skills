@@ -87,6 +87,14 @@ wakes: an approval waiting over 3 minutes while that session has no heartbeat re
 acked, and shows the owner a Windows toast; with no known session, the toast alone says to start one.
 `owner-dash ack pr|brief <N|name>` clears an inbox approval once acted on.
 
+## Owner presence
+
+`bin/owner-presence` prints whether the owner is at the keyboard, as one line of JSON: `{"state": "active",
+"idle_seconds": 12}`, `{"state": "idle", "idle_seconds": 1840}` or `{"state": "unknown", "reason": "..."}`. It asks
+Windows for the time since the last keyboard or mouse input (`GetLastInputInfo`, through `powershell.exe` from WSL)
+and reads or stores nothing else; `--idle-after SECONDS` moves the line from the default 300. The tracker skill
+("Owner approvals") says what an orchestrator does with each state. Tests: `python3 tools/tests/test_owner_presence.py`.
+
 ## Tracker collector and local verification
 
 The bundled stdlib Python collector is read-only toward GitHub and watched source:

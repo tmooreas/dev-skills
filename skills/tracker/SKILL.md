@@ -387,6 +387,13 @@ and ledger every approval you act on.
   PR approved at `current`: run the merge gate; a brief: launch it), then
   `owner-dash --project <p> ack pr <N>` (or `brief <name>`). Never start a session
   watcher loop in its place.
+- **Ask the owner when they are at the keyboard** (owner 2026-12-13). Before a question
+  that only the owner can answer, run `bin/owner-presence`. `active`: ask now, in chat.
+  `idle`: put the question under the matrix's "Your decisions", carry on with work that
+  does not depend on the answer, and check again at the next natural stop; do not sit
+  waiting on an empty chair. `unknown`: ask and carry on, as if the command did not
+  exist. It reads how long since the last keyboard or mouse input and nothing else, and
+  it changes when a question is asked, never what needs the owner's approval.
 
 ## Reporting and merge queue
 
