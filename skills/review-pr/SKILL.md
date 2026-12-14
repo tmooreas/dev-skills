@@ -104,7 +104,9 @@ the before/after table over the project's corpus of real deals (tracker); withou
 the verdict is NOT_REVIEWED.
 
 Read the full PR body, linked issue and all review/decision history. Match every
-acceptance criterion. Fix verification starts with prior findings. Verify
+acceptance criterion. Fix verification starts with prior findings, then the project's
+list of known-and-unfixed items, which the brief names (tracker): state each item as
+still open, fixed (with the commit) or not checked (owner 2026-12-09). Verify
 implementer identity from project signatures/trailers or other source evidence;
 never independently review your own implementation. Unknown ownership stays
 unknown, with inference labeled.
@@ -215,6 +217,10 @@ suite exhaustive. A passing happy path proves no refusal path.
 Drive legitimate near misses and boundary cases as well as malicious/broken
 inputs. Over-refusal can harm the customer as much as under-refusal. Use realistic
 payloads, neighboring dates/bounds, units, spellings and missing/error markers.
+Two probes run on every runtime review, whatever the diff touches (owner 2026-12-09):
+call every entry point (tool, command, endpoint) against every backend or configuration
+the project supports; and feed every loader a row whose identity key is blank or
+whitespace. The project lists its entry points, backends and loaders.
 Permanent regressions should catch plausible consumer-visible bugs, not wiring,
 source text, mock echoes or incidental defaults. An independent reviewer returns
 fixes to the implementer unless explicitly authorized to change source.
@@ -264,7 +270,7 @@ architecture-fit answers beside the net-value call; don't hide findings in prose
 
 A verdict reads in this order: the verdict line (PASS, BLOCKED or NOT_REVIEWED at the
 exact head), the real-data sweep result, the section 0 answers with the project
-adapter's questions, then findings.
+adapter's questions, the status of each known-and-unfixed item, then findings.
 
 Report exact head/base, implementer and reviewer identities, executed commands and
 results, runtime readback, mutations/probes, historical method, ranked findings

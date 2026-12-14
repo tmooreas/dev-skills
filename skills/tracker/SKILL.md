@@ -277,6 +277,16 @@ A synthetic boundary scenario must be labeled as such, not a real future event.
   what was asked, no less and no more, and is every new line needed? (owner
   2026-11-23: "The GPT reviewers passed #635, #636 and #616, which were exactly your
   three catches"; the question aims their time at what the orchestrator caught by hand.)
+- **Known-and-unfixed items live in the repository, not the chat** (owner 2026-12-09).
+  The project keeps one tracked list of them, a file or an issue per item, named in its
+  adapter. A finding that is deferred goes on the list in the same turn; the ledger and
+  the chat are not the list. Every reviewer brief names the list and says "confirm each
+  open item is still open or fixed"; the verdict reports each one. A known defect once
+  survived a re-cut and two reviews because neither brief carried it.
+- **A reviewer whose provider refuses a kind of probe keeps the rest** (owner
+  2026-12-09). The brief says up front which probes are outside that reviewer's scope and
+  which other reviewer runs them at the same head; the adapter records the split. Never
+  reword a refused brief to get it through. The round is complete when both parts report.
 - BLOCKED names an observed defect or hard gate with evidence and an actionable
   owner handoff. Missing mandatory proof without an observed defect is
   NOT_REVIEWED, not a fabricated failure or PASS. Explicitly deferred work has
