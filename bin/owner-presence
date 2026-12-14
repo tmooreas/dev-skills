@@ -57,8 +57,8 @@ def presence(threshold: int) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--idle-after", type=int, default=300, metavar="SECONDS",
-                        help="seconds without input before the owner counts as idle (default 300)")
+    parser.add_argument("--idle-after", type=int, default=900, metavar="SECONDS",
+                        help="seconds without input before the owner counts as idle (default 900, 15 minutes)")
     args = parser.parse_args()
     json.dump(presence(args.idle_after), sys.stdout)
     sys.stdout.write("\n")
