@@ -7,6 +7,7 @@ architecture contracts, priorities and production permissions.
 | Skill | Purpose |
 |---|---|
 | [dev-philosophy](skills/dev-philosophy/SKILL.md) | The owner's ten engineering principles, each with its reason and the skill that enforces it; read before designing, briefing or adding a rule. |
+| [guardrails](skills/guardrails/SKILL.md) | What an agent never does on the owner's machine or network without the owner's yes, what it does when the machine refuses something, and the stop block every worker brief carries. |
 | [tracker](skills/tracker/SKILL.md) | Named ownership, bounded async orchestration, compact context, independent review, dependency/CI gates and authorized mechanical execution. |
 | [review-pr](skills/review-pr/SKILL.md) | Seven review questions, helper ownership, actual consumer proof, mutations/near misses, historical comparisons and exact-head verdicts. |
 | [issue-queue](skills/issue-queue/SKILL.md) | Current-main backlog reconciliation, next-action sequencing and executed proof before issue closure. |
@@ -25,7 +26,7 @@ policy so CLI-specific details do not enter every task's context.
 git clone https://github.com/tmooreas/dev-skills.git
 cd dev-skills
 mkdir -p "$HOME/.agents/skills"
-for skill in dev-philosophy tracker review-pr issue-queue pr-walkthrough pr-matrix excel-queue; do
+for skill in dev-philosophy guardrails tracker review-pr issue-queue pr-walkthrough pr-matrix excel-queue; do
   target="$HOME/.agents/skills/$skill"
   if [ -e "$target" ] || [ -L "$target" ]; then
     printf 'Already exists; reconcile before linking: %s\n' "$target" >&2
