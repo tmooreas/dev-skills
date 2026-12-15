@@ -46,6 +46,17 @@ from pygments.token import STANDARD_TYPES
 ROOT = Path(environ.get("OWNER_DASH_DIR", Path.home() / ".local/share/owner-dash"))
 HTMX = Path(__file__).parent / "static" / "htmx.min.js"
 MARKDOWN = MarkdownIt("commonmark", {"linkify": False}).enable("table")
+
+
+def image_html(self, tokens, idx, options, env):
+    """A picture is drawn no wider than its container (STYLE) and links to its own file for the full size. One
+    already inside a link keeps that link."""
+    img = self.image(tokens, idx, options, env)
+    inside = sum((t.type == "link_open") - (t.type == "link_close") for t in tokens[:idx])
+    return img if inside else f'<a href="{html.escape(tokens[idx].attrGet("src") or "", quote=True)}">{img}</a>'
+
+
+MARKDOWN.add_render_rule("image", image_html)
 KINDS = ("walkthrough", "review", "brief", "report")
 BRIEF_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 
@@ -769,7 +780,7 @@ def live(project, base, have=()):
 
 STYLE = """<style>
 body{font:15px/1.5 system-ui,sans-serif;max-width:1400px;margin:24px 32px;padding:0;color:#222}
-a{color:#0b5cad}table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top}
+a{color:#0b5cad}img{max-width:100%;height:auto}table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top}
 th{background:#f3f3f3;text-align:left}pre{background:#f6f6f6;padding:10px;overflow-x:auto}code{background:#f3f3f3;padding:0 3px;overflow-wrap:anywhere}
 tr.wt>td{max-width:0}tr.wt table{display:block;max-width:100%;overflow-x:auto}
 nav{margin-bottom:16px}nav a{margin-right:16px;font-weight:600}.when{color:#777;font-size:13px;margin-left:8px}
