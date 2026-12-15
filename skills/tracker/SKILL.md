@@ -145,6 +145,9 @@ text when the runtime supports messages. Do not export unrelated/private payload
   that may still be live (two workers on one worktree corrupt it).
 - Every brief that commits states the commit identity (author and committer);
   rebases never run under a different repo-local user.
+- **Every brief whose worker can run commands carries the security stop rule** (owner
+  2026-12-15): the block in guardrails section 4, word for word. Workers load no
+  skills, so the brief is the only way the rule reaches them.
 - **Every implementer brief carries the project's pre-push checks**, run before each
   push with their output in the result file (DPA: the `dpa-impl` agent's list). At
   least: one issue or feature per PR (review-pr), within the project's size limit; the
