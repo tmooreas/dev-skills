@@ -37,7 +37,7 @@ class Turn(unittest.TestCase):
     def told(self, session, project="default"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            owner_dash.turn(Namespace(project=project, session=session, session_cwd="/tmp"))
+            owner_dash.turn(Namespace(project=project, session=session, session_cwd="/tmp", runtime="omp"))
         return {p for p in ("alpha", "beta") if f"--project {p} ack" in out.getvalue()}
 
     def test_a_session_outside_a_checkout_hears_only_the_project_it_posts_to(self):

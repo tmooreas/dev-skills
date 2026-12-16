@@ -6,6 +6,7 @@ CLI: dash_matrix.py put [PROJECT]   put rows in merge order (GitHub stacks first
 Import: from dash_matrix import Matrix, relook
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -18,7 +19,7 @@ BOTTOM = "at the bottom (your call)"
 
 
 def root(project):
-    return Path.home() / ".local/share/owner-dash" / project
+    return Path(os.environ.get("OWNER_DASH_DIR", Path.home() / ".local/share/owner-dash")) / project
 
 
 def repo(project):
