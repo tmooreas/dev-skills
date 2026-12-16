@@ -89,6 +89,9 @@ def put(args):
     cursor, log = ROOT / args.project / "watch.cursor", ROOT / args.project / "approvals.jsonl"
     if not cursor.is_file():
         cursor.write_text(str(len(log.read_text(encoding="utf-8").splitlines()) if log.is_file() else 0), encoding="utf-8")
+    # The session that posts a project's pages is the one `turn` tells of its approvals.
+    if environ.get("PI_SESSION_FILE"):
+        (ROOT / args.project / "poster.txt").write_text(environ["PI_SESSION_FILE"], encoding="utf-8")
     folder = path.with_suffix(".files")
     for item in args.attach:
         folder.mkdir(exist_ok=True)
@@ -1293,13 +1296,25 @@ def watch(args):
         time.sleep(args.every)
 
 
+def posts_to(project, session):
+    """Whether the project's last `put` came from this session or one of its subagents; omp keeps a subagent's session
+    file in a folder named after its parent's."""
+    poster = ROOT / project / "poster.txt"
+    if not poster.is_file():
+        return False
+    by = Path(poster.read_text(encoding="utf-8").strip())
+    return by == Path(session) or Path(session).with_suffix("") in by.parents
+
+
 def turn(args):
     """One line per thing the orchestrator must act on before anything else: the dashboard or the watcher down, or an
-    approval in the inbox not yet acted on. Outside a dashboard project's checkout, every project's inbox is checked.
+    approval in the inbox not yet acted on. Outside a dashboard project's checkout, a named session is told of the
+    projects it posts to (`posts_to`), and a caller naming no session of every project.
     With --session (the omp hook passes its session file each minute), it leaves that session's heartbeat, and a project
     whose approvals it reports remembers the session as the one `watch` resumes when it goes quiet."""
-    projects = ([args.project] if (ROOT / args.project).is_dir()
-                else [p.name for p in ROOT.iterdir() if p.is_dir() and p.name != "live"] if ROOT.is_dir() else [])
+    known = [p.name for p in ROOT.iterdir() if p.is_dir() and p.name != "live"] if ROOT.is_dir() else []
+    projects = ([args.project] if args.project in known
+                else [p for p in known if posts_to(p, args.session)] if args.session else known)
     if not projects:
         return
     if args.session:
