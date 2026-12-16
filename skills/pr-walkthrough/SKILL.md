@@ -240,8 +240,15 @@ Post every walkthrough to the owner dashboard:
 `<repo>/bin/owner-dash --project <repository-name> --repo <owner/name> put walkthrough N -`
 (text on stdin; `--attach <file>` per output file; `--base <branch>` for a PR stacked
 on another PR, so the diff is its own lines). It stores the PR's diff and runs the
-checks: every changed line is placed beside the text, and every touched name is named
-(code in section 4, tests anywhere). Each changed block shows once (owner 2026-10-29:
+checks: every changed line is placed beside the text, and every touched name is
+explained (code in section 4, tests anywhere). A name is explained by a paragraph, list
+item or table row that says something about it: at least three words of text outside
+code spans, and at least one per touched name it holds. A run of names ("Also touched:
+`a`, `b`, `c`") explains none of them (owner 2026-12-15). A new function, class or
+module-level name that no other added line of the PR uses, test or caller, needs a line
+holding its name and `Why declared:` with the reason it exists before its first user
+(owner 2026-12-15); if there is no good reason, that is the antipattern in section 7,
+not a line to write. Each changed block shows once (owner 2026-10-29:
 repeated diffs bury the explanation), under the paragraph that explains it best: the
 one naming the block's own function, then the one also naming its file, then section 4
 (section 8 for tests), then the paragraph naming the fewest blocks. So name a function
