@@ -420,11 +420,72 @@ def section(md, number):
     return m.group(0) if m else ""
 
 
+def blocks(md):
+    """The text's paragraphs, top-level list items (with what is nested under them) and table rows, each as one
+    string; fenced code is left out."""
+    out, current = [], []
+    for line in re.sub(r"(?ms)^```.*?^```[^\n]*$", "", md).splitlines():
+        starts = not line.strip() or re.match(r"(?:[-*+]|\d+[.)]|\|)\s", line)
+        if starts and current:
+            out.append(" ".join(current))
+            current = []
+        if line.strip():
+            current.append(line)
+    return out + ([" ".join(current)] if current else [])
+
+
+def explained(name, md, names):
+    """A name is explained by a paragraph, list item or table row that says something about it: at least three
+    words of text outside code spans, and at least one for each touched name it holds. A run of names is not an
+    explanation (owner 2026-12-15)."""
+    for block in blocks(md):
+        held = [n for n in names if re.search(rf"\b{re.escape(n)}\b", block)]
+        words = re.findall(r"[A-Za-z]{2,}", re.sub(r"`[^`]*`", " ", block))
+        if name in held and len(words) >= max(3, len(held)):
+            return True
+    return False
+
+
 def unnamed(md, files):
-    """Touched names not mentioned where they must be: code in section 4, tests anywhere."""
-    how = section(md, 4)
-    return [(p, n) for p, n in units(files)
-            if not re.search(rf"\b{re.escape(n)}\b", md if is_test(p) else how)]
+    """Touched names not explained where they must be: code in section 4, tests anywhere."""
+    how, found = section(md, 4), units(files)
+    names = {n for _, n in found}
+    return [(p, n) for p, n in found if not explained(n, md if is_test(p) else how, names)]
+
+
+def added_lines(f):
+    """(line number in the new file, text) for every line the diff adds to this file."""
+    out = []
+    for hunk in f["hunks"]:
+        number = int(re.match(r"@@ -\d+(?:,\d+)? \+(\d+)", hunk["header"]).group(1))
+        for line in hunk["lines"]:
+            if line[:1] == "+":
+                out.append((number, line[1:]))
+            number += line[:1] in " +"
+    return out
+
+
+def unjustified(md, files):
+    """(path, name) for each new function, class or module-level name in code that no other added line of the PR
+    uses, and that the walkthrough has no "Why declared:" line for (owner 2026-12-15, the #699 question)."""
+    added = {f["path"]: added_lines(f) for f in files}
+    out = []
+    for f in files:
+        if is_test(f["path"]) or not f.get("spans"):
+            continue
+        mine = {number for number, _ in added[f["path"]]}
+        for name, found in f["spans"].items():
+            new = [(first, last) for first, last in found if all(n in mine for n in range(first, last + 1))]
+            if not new or re.fullmatch(r"__\w+__", name):
+                continue
+            inside = lambda path, number: path == f["path"] and any(a <= number <= b for a, b in new)
+            used = any(re.search(rf"\b{re.escape(name)}\b", text) for path, lines in added.items()
+                       for number, text in lines if not inside(path, number))
+            why = any("why declared:" in line.lower() and re.search(rf"\b{re.escape(name)}\b", line)
+                      for line in md.splitlines())
+            if not used and not why:
+                out.append((f["path"], name))
+    return sorted(out)
 
 
 def is_test(path):
@@ -559,18 +620,20 @@ def coverage(path, files, placed):
     """Deterministic checks: every changed line is shown beside the text; every touched name is named."""
     total = sum(changed(h) for f in files for h in f["hunks"])
     missing = unplaced(files, placed)
-    names = unnamed(path.read_text(encoding="utf-8"), files)
-    return total, missing, names
+    md = path.read_text(encoding="utf-8")
+    return total, missing, unnamed(md, files), unjustified(md, files)
 
 
 def coverage_report(path):
     _, files, placed, head = place(path)
-    total, missing, names = coverage(path, files, placed)
+    total, missing, names, whys = coverage(path, files, placed)
     lines = [f"owner-dash: diff at {head}: {total - sum(changed(h) for _, h in missing)}/{total} changed lines placed; "
-             f"{len(names)} touched names not mentioned (code: section 4; tests: anywhere)"]
+             f"{len(names)} touched names not explained (code: section 4; tests: anywhere; a list of names does not "
+             f"count); {len(whys)} new names nothing in the PR uses with no \"Why declared:\" line"]
     lines += [f"  not placed: {f['path']} {h['header']} ({changed(h)} lines)" for f, h in missing]
-    lines += [f"  not mentioned: {p} {n}" for p, n in names]
-    return bool(missing or names), "\n".join(lines)
+    lines += [f"  not explained: {p} {n}" for p, n in names]
+    lines += [f"  no caller and no \"Why declared:\" line: {p} {n}" for p, n in whys]
+    return bool(missing or names or whys), "\n".join(lines)
 
 
 def attachments(path):
@@ -600,13 +663,17 @@ def walkthrough_html(path):
         return files_html + link_files(path, render(path.read_text(encoding="utf-8")))
     out, files, placed, head = place(path)
     out = index_bullets(out)
-    total, missing, names = coverage(path, files, placed)
+    total, missing, names, whys = coverage(path, files, placed)
     shown = total - sum(changed(h) for _, h in missing)
     status = (f'<p class={"ok" if not missing else "bad"}>Diff at {html.escape(head)}: {shown} of {total} changed lines '
               f'shown next to the text.</p>')
     if names:
-        status += ("<p class=bad>Touched but not mentioned (code in section 4, tests anywhere): "
+        status += ("<p class=bad>Touched but not explained (code in section 4, tests anywhere; a list of names "
+                   "does not count): "
                    + ", ".join(f"<code>{html.escape(n)}</code> ({html.escape(Path(p).name)})" for p, n in names) + "</p>")
+    if whys:
+        status += ("<p class=bad>New, used by nothing else in this PR, and no \"Why declared:\" line: "
+                   + ", ".join(f"<code>{html.escape(n)}</code> ({html.escape(Path(p).name)})" for p, n in whys) + "</p>")
     tail = Token("html_block", "", 0)
     tail.content = ""
     if missing:
