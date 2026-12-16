@@ -23,7 +23,15 @@ skills are for what no tool can decide, and those are measured with evals, not a
 (adopted 2026-12-07). Never work a number out by hand that code can compute (2026-11-09:
 the hand-worked scores were wrong).
 
-Enforced by: the project's CI and lint; `tools/ccount.py`; `owner-dash check`.
+A scratch script run twice becomes a command (owner 2026-12-16). The second time an
+agent needs the same throwaway script or pasted snippet, it is added to the project's
+dev CLI (`esr-dev`, `ep-dev`, or the project's equivalent) with a test, in its own PR,
+and the scratch copy is deleted. A scratch script is rewritten slightly differently each
+time and nobody reviews it; a command is written once, tested, and gives every session
+the same answer. A brief that needs such a step names the command, never the script.
+
+Enforced by: the project's CI and lint; `tools/ccount.py`; `owner-dash check`. Nothing
+counts scratch-script reuse yet: the orchestrator watches for it in worker reports.
 
 ## 2. The model judges meaning; code validates typed values
 
