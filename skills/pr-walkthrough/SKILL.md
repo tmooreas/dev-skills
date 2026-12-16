@@ -72,6 +72,20 @@ section still appears, and the coverage check still passes. Write each section h
 as a bold paragraph, `**N. Title**` as below; the coverage check does not find `##`
 headings.
 
+**The budget is a hard limit, and fuck-ups are never cut to meet it** (owner 2026-12-13,
+after walkthroughs of 2,350 to 3,950 words for 71 to 256 lines: "the prs are becoming
+kind of arcane and hard to understand"; on a 440-word trial: "one screen is probably
+still too short"; "dont hide shit or abstract away important fuckups").
+- Over 200 lines: at most 1,500 words. Cut by dropping what the owner cannot act on:
+  contrived cases, reviewer round-by-round history, who-ruled-what, formula lengths,
+  proofs that merely repeat each other. Put the detail in the review file and point to it.
+- Never cut, and say in plain words near the top, under a bold line **What went wrong**:
+  every failed review round and what it caught; anything that broke another tab or a
+  number; any wrong figure or claim given to the owner earlier; anything the PR leaves
+  wrong or worse for an associate (and until when); anything not run. One or two plain
+  sentences each, with the number. No softening ("a note", "a limitation") for something
+  that was a mistake.
+
 The walkthrough's first line, above section 1, is the PR's size in **code + skill lines**
 (added / deleted): hand-written product and tool source plus skill files (`SKILL.md`, adapters,
 skill scripts), not tests, fixtures, captured evidence, generated dumps, binaries or docs. It

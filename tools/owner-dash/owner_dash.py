@@ -1259,11 +1259,16 @@ def wake(project, woken):
             return
     if session and Path(session["file"]).is_file():
         prompt = "\n".join(["The owner approved these while this session was down. Act on each now, then ack it:", *lines])
-        with (base / "wake.log").open("a", encoding="utf-8") as log:
-            woken.append(subprocess.Popen(["omp", "--resume", session["file"], "--cwd", session["cwd"], "--max-time", "90m",
-                                           "-p", prompt], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                          start_new_session=True))
-        what = "the session was down, so a resume was started"
+        claude = session.get("runtime") == "claude"
+        if claude and subprocess.run(["pgrep", "-u", str(getuid()), "-x", "claude"], capture_output=True).returncode == 0:
+            what = "a Claude Code session is open but idle; prompt it"
+        else:
+            command = (["claude", "--resume", Path(session["file"]).stem, "-p", prompt] if claude else
+                       ["omp", "--resume", session["file"], "--cwd", session["cwd"], "--max-time", "90m", "-p", prompt])
+            with (base / "wake.log").open("a", encoding="utf-8") as log:
+                woken.append(subprocess.Popen(command, cwd=session["cwd"], stdin=subprocess.DEVNULL, stdout=log,
+                                              stderr=subprocess.STDOUT, start_new_session=True))
+            what = "the session was down, so a resume was started"
     else:
         what = "no session is known to resume; start one"
     mark.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "what": what}), encoding="utf-8")
@@ -1332,8 +1337,9 @@ def turn(args):
     for project in projects:
         lines = inbox_lines(project)
         if lines and args.session:
-            (ROOT / project / "session.json").write_text(
-                json.dumps({"file": args.session, "cwd": args.session_cwd or str(Path.cwd())}), encoding="utf-8")
+            (ROOT / project / "session.json").write_text(json.dumps(
+                {"file": args.session, "cwd": args.session_cwd or str(Path.cwd()), "runtime": args.runtime}),
+                encoding="utf-8")
         out += lines
     print("\n".join(out), end="\n" if out else "")
 
@@ -1433,7 +1439,8 @@ def main():
         p.add_argument("rest", nargs="*")
     sub.add_parser("serve").add_argument("--port", type=int, default=8765)
     p_turn = sub.add_parser("turn", help="what to act on before anything else this turn; silent when all is well")
-    p_turn.add_argument("--session", help="the omp session file asking (heartbeat; the session watch resumes)")
+    p_turn.add_argument("--session", help="the session file asking (heartbeat; the session watch resumes)")
+    p_turn.add_argument("--runtime", choices=("omp", "claude"), default="omp", help="how watch resumes that session")
     p_turn.add_argument("--session-cwd")
     sub.add_parser("watch").add_argument("--every", type=int, default=10)
     p_ack = sub.add_parser("ack", help="an inbox approval has been acted on")
