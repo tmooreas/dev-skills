@@ -247,7 +247,7 @@ code spans, and at least one per touched name it holds. A run of names ("Also to
 `a`, `b`, `c`") explains none of them (owner 2026-12-15). A new function, class or
 module-level name that no other added line of the PR uses, test or caller, needs a line
 holding its name and `Why declared:` with the reason it exists before its first user
-(owner 2026-12-15); if there is no good reason, that is the antipattern in section 7,
+(owner 2026-12-15); if there is no good reason, that is a finding for the antipattern check (section 9),
 not a line to write. Each changed block shows once (owner 2026-10-29:
 repeated diffs bury the explanation), under the paragraph that explains it best: the
 one naming the block's own function, then the one also naming its file, then section 4
