@@ -65,5 +65,55 @@ class Turn(unittest.TestCase):
         self.assertEqual(self.told(MINE, project="beta"), {"beta"})
 
 
+class Notices(Turn):
+    def say(self, text, to=()):
+        with contextlib.redirect_stdout(io.StringIO()):
+            owner_dash.notice(Namespace(text=text, to=list(to)))
+
+    def heard(self, project):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            owner_dash.turn(Namespace(project=project, session=None, session_cwd="/tmp", runtime="omp"))
+        return out.getvalue()
+
+    def setUp(self):
+        super().setUp()
+        for project in ("alpha", "beta", "live"):
+            (self.root / project).mkdir()
+
+    def test_a_notice_reaches_every_project_and_not_the_live_folder(self):
+        self.say("briefs now carry the stop rule")
+        self.assertIn("briefs now carry the stop rule", self.heard("alpha"))
+        self.assertIn("briefs now carry the stop rule", self.heard("beta"))
+        self.assertFalse((self.root / "live" / "notices.jsonl").exists())
+
+    def test_a_notice_to_one_project_reaches_only_it(self):
+        self.say("only alpha", to=["alpha"])
+        self.assertIn("only alpha", self.heard("alpha"))
+        self.assertNotIn("only alpha", self.heard("beta"))
+
+    def test_a_notice_to_an_unknown_project_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.say("x", to=["gamma"])
+
+    def test_an_acked_notice_is_not_printed_again_and_the_other_project_keeps_its_copy(self):
+        self.say("read me")
+        notice_id = json.loads((self.root / "alpha" / "notices.jsonl").read_text())["id"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            owner_dash.ack(Namespace(project="alpha", kind="notice", name=notice_id))
+        self.assertNotIn("read me", self.heard("alpha"))
+        self.assertIn("read me", self.heard("beta"))
+
+    def test_a_notice_is_not_an_approval_so_it_wakes_no_session(self):
+        self.say("read me")
+        self.assertEqual(owner_dash.inbox_lines("alpha"), [])
+
+    def test_acking_an_approval_still_works(self):
+        (self.root / "alpha" / "inbox.jsonl").write_text(json.dumps(APPROVAL) + "\n", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            owner_dash.ack(Namespace(project="alpha", kind="pr", name="7"))
+        self.assertEqual(owner_dash.inbox_lines("alpha"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

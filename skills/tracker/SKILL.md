@@ -398,7 +398,10 @@ and ledger every approval you act on.
   while the session is open, and starts a turn when something appears; elsewhere, run
   `owner-dash --project <p> turn` as the turn's first command. Act on each approval (a
   PR approved at `current`: run the merge gate; a brief: launch it), then
-  `owner-dash --project <p> ack pr <N>` (or `brief <name>`). Never start a session
+  `owner-dash --project <p> ack pr <N>` (or `brief <name>`). `turn` also prints
+  notices: one line saying a skill or tool this session uses has changed. Read the
+  rule it names again before the next brief or merge, then
+  `owner-dash --project <p> ack notice <id>`. Never start a session
   watcher loop in its place.
 - **Ask the owner when they are at the keyboard** (owner 2026-12-13). Before a question
   that only the owner can answer, run `bin/owner-presence`. `active`: ask now, in chat.

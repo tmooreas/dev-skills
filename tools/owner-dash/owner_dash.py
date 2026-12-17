@@ -12,6 +12,8 @@
     owner-dash watch                                              (copies new approvals into each project's inbox)
     owner-dash turn                                               (start of a turn: a service down or an approval not acted on)
     owner-dash ack pr 362                                         (an inbox approval acted on)
+    owner-dash notice "tracker: briefs now carry the stop rule"   (one line every project's session reads at its next turn)
+    owner-dash ack notice 3fa9c1                                  (a notice read)
     owner-dash install [--port 8765]                              (serve and watch as systemd user services, plus the omp hook)
 
 Every command takes --project NAME (default: the current git repo's name).
@@ -1306,6 +1308,32 @@ def inbox_lines(project):
             for d in map(json.loads, inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else [])]
 
 
+def projects_known():
+    return sorted(p.name for p in ROOT.iterdir() if p.is_dir() and p.name != "live") if ROOT.is_dir() else []
+
+
+def notice_lines(project):
+    path = ROOT / project / "notices.jsonl"
+    return [f"owner-dash: notice {d['id']} ({d['at']}): {d['text']} Once read: owner-dash --project {project} ack notice {d['id']}"
+            for d in map(json.loads, path.read_text(encoding="utf-8").splitlines() if path.is_file() else [])]
+
+
+def notice(args):
+    """Leave one line for the session of every project (or of each --to project): `turn` prints it until that session
+    acks it. A notice is kept apart from the approvals inbox, so it never wakes or resumes a session; it is read at
+    the session's next turn (owner 2026-12-17: whoever merges tells the child sessions)."""
+    known = projects_known()
+    unknown = [p for p in args.to if p not in known]
+    if unknown:
+        sys.exit(f"owner-dash: no such project: {', '.join(unknown)} (known: {', '.join(known)})")
+    at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    row = {"id": hashlib.sha256(f"{at}{args.text}".encode()).hexdigest()[:6], "at": at, "text": args.text.strip()}
+    for project in args.to or known:
+        with (ROOT / project / "notices.jsonl").open("a", encoding="utf-8") as out:
+            out.write(json.dumps(row) + "\n")
+    print(f"owner-dash: notice {row['id']} left for {', '.join(args.to or known)}")
+
+
 def notify(text):
     """A Windows toast for the owner; nothing off WSL."""
     if POWERSHELL.is_file():
@@ -1388,7 +1416,7 @@ def turn(args):
     projects it posts to (`posts_to`), and a caller naming no session of every project.
     With --session (the omp hook passes its session file each minute), it leaves that session's heartbeat, and a project
     whose approvals it reports remembers the session as the one `watch` resumes when it goes quiet."""
-    known = [p.name for p in ROOT.iterdir() if p.is_dir() and p.name != "live"] if ROOT.is_dir() else []
+    known = projects_known()
     projects = ([args.project] if args.project in known
                 else [p for p in known if posts_to(p, args.session)] if args.session else known)
     if not projects:
@@ -1411,18 +1439,20 @@ def turn(args):
             (ROOT / project / "session.json").write_text(json.dumps(
                 {"file": args.session, "cwd": args.session_cwd or str(Path.cwd()), "runtime": args.runtime}),
                 encoding="utf-8")
-        out += lines
+        out += lines + notice_lines(project)
     print("\n".join(out), end="\n" if out else "")
 
 
 def ack(args):
-    inbox = ROOT / args.project / "inbox.jsonl"
+    read = args.kind == "notice"
+    inbox = ROOT / args.project / ("notices.jsonl" if read else "inbox.jsonl")
     rows = inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else []
-    keep = [r for r in rows if (json.loads(r)["kind"], json.loads(r)["name"]) != (args.kind, args.name)]
+    same = lambda d: d["id"] == args.name if read else (d["kind"], d["name"]) == (args.kind, args.name)
+    keep = [r for r in rows if not same(json.loads(r))]
     if len(keep) == len(rows):
-        sys.exit(f"owner-dash: no inbox approval for {args.kind} {args.name}")
+        sys.exit(f"owner-dash: no {'notice' if read else 'inbox approval for ' + args.kind} {args.name}")
     inbox.write_text("".join(r + "\n" for r in keep), encoding="utf-8")
-    print(f"owner-dash: acked {args.kind} {args.name}; {len(keep)} left in the inbox")
+    print(f"owner-dash: acked {args.kind} {args.name}; {len(keep)} left")
 
 
 UNIT = """[Unit]
@@ -1514,9 +1544,12 @@ def main():
     p_turn.add_argument("--runtime", choices=("omp", "claude"), default="omp", help="how watch resumes that session")
     p_turn.add_argument("--session-cwd")
     sub.add_parser("watch").add_argument("--every", type=int, default=10)
-    p_ack = sub.add_parser("ack", help="an inbox approval has been acted on")
-    p_ack.add_argument("kind", choices=("pr", "brief"))
+    p_ack = sub.add_parser("ack", help="an inbox approval has been acted on, or a notice read")
+    p_ack.add_argument("kind", choices=("pr", "brief", "notice"))
     p_ack.add_argument("name")
+    p_notice = sub.add_parser("notice", help="one line for every project's session to read at its next turn")
+    p_notice.add_argument("text")
+    p_notice.add_argument("--to", action="append", default=[], metavar="PROJECT", help="only this project (repeatable)")
     sub.add_parser("install", help="serve and watch as systemd user services, and the omp turn hook").add_argument(
         "--port", type=int, default=8765)
     p_put.add_argument("--attach", action="append", default=[], help="file shown with a walkthrough (repeatable)")
@@ -1529,7 +1562,7 @@ def main():
     p_rec.add_argument("name")
     args = parser.parse_args()
     args.project = args.project or default_project()
-    commands = {"serve": serve, "watch": watch, "turn": turn, "ack": ack, "install": install}
+    commands = {"serve": serve, "watch": watch, "turn": turn, "ack": ack, "install": install, "notice": notice}
     if args.command in commands:
         return commands[args.command](args)
     if args.command == "approvals":
