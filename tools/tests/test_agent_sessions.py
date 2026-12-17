@@ -103,8 +103,13 @@ class Boots(Machine):
     def test_each_window_runs_open_with_the_session_key(self):
         sessions = [Claude("abc", "/repo"), Omp("/s/-repo/2026_one.jsonl", "/repo")]
         self.assertEqual(agent_sessions.windows(sessions, "Ubuntu", "/bin/as"), [
-            ["cmd.exe", "/c", "start", "wsl.exe", "-d", "Ubuntu", "-e", "/bin/as", "open", "abc"],
-            ["cmd.exe", "/c", "start", "wsl.exe", "-d", "Ubuntu", "-e", "/bin/as", "open", "2026_one"]])
+            "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+            "Start-Process wsl.exe -ArgumentList '-d','Ubuntu','-e','/bin/as','open','abc'; "
+            "Start-Process wsl.exe -ArgumentList '-d','Ubuntu','-e','/bin/as','open','2026_one'"])
+
+    def test_a_key_that_is_not_one_plain_word_is_refused(self):
+        with self.assertRaises(SystemExit):
+            agent_sessions.windows([Claude("a'b", "/repo")], "Ubuntu", "/bin/as")
 
     def test_each_runtime_resumes_its_own_way(self):
         self.assertEqual(agent_sessions.command(Claude("abc", "/repo")), ["claude", "--resume", "abc"])
