@@ -848,34 +848,93 @@ def live(project, base, have=()):
             f'hx-trigger="every 10s {shown}, visibilitychange{shown} from:document">{body}</div>')
 
 
-STYLE = """<style>
-body{font:15px/1.5 system-ui,sans-serif;max-width:1400px;margin:24px 32px;padding:0;color:#222}
-a{color:#0b5cad}img{max-width:100%;height:auto}table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #ccc;padding:4px 8px;vertical-align:top}
-th{background:#f3f3f3;text-align:left}pre{background:#f6f6f6;padding:10px;overflow-x:auto}code{background:#f3f3f3;padding:0 3px;overflow-wrap:anywhere}
-tr.wt>td{max-width:0}tr.wt table{display:block;max-width:100%;overflow-x:auto}
-nav{margin-bottom:16px}nav a{margin-right:16px;font-weight:600}.when{color:#777;font-size:13px;margin-left:8px}
-tr.wt>td{border-top:none;background:#fcfcfc}tr.wt summary{cursor:pointer;color:#0b5cad;font-size:13px}
-button.fold{margin:12px 0 4px;padding:4px 12px;cursor:pointer}
-form.ap{margin:8px 0 14px;padding:8px 10px;border:1px solid #ccc;background:#fafafa}
-form.ap button{margin-left:10px;padding:4px 12px;cursor:pointer}
-form.ap .msg{margin-left:10px}
-#foldfix,#folddiff{position:fixed;right:12px;top:50%;display:none;padding:6px 10px;cursor:pointer;box-shadow:0 1px 4px #0003}
+# Two palettes, one set of names. Dark (Tokyo Night) is the default; light is Solarized's paper with darker ink, used
+# when the reader picks it with the button in the top bar (kept in localStorage).
+LIGHT = ("--bg:#fdf6e3;--bar:#f5eed9;--zone:#f7f0dc;--card:#eee8d5;--line:#ddd5bd;--ink:#22343c;--soft:#52666e;"
+         "--dim:#7b8b8f;--link:#1b6aa8;--ok:#4f7300;--bad:#c2302d;--warn:#8f6a00;--tag:#cb4b16;--tagink:#fff;"
+         "--add:#e4efd0;--del:#f8ddd6;--mod:#f6ecc4;--ins:#bfe0a3;--cut:#f3b3a8;--cutink:#7a1512;--hunk:#eee8d5;"
+         "--flash:#f8e9a8;--mark:#f2d36b;--markink:#22343c;--shadow:#0002;--hover:#f1e9d2;"
+         "--k:#6c5fc7;--s:#b0541f;--c:#7b8b8f;--f:#1b6aa8;--b:#1f7f78;--n:#a13c7d")
+STYLE = """<meta name=viewport content="width=device-width,initial-scale=1"><script>
+try{var t=localStorage.getItem("owner-dash-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+</script><style>
+:root{color-scheme:dark;--bg:#1a1b26;--bar:#16161e;--zone:#1f2335;--card:#24283b;--line:#2f3549;--ink:#c0caf5;
+--soft:#9aa5ce;--dim:#737aa2;--link:#7aa2f7;--ok:#9ece6a;--bad:#f7768e;--warn:#e0af68;--tag:#ff9e64;--tagink:#1a1b26;
+--add:#1c3329;--del:#3a2230;--mod:#33301f;--ins:#2f5a3a;--cut:#6b2a3a;--cutink:#ffc9d2;--hunk:#1f2335;
+--flash:#3d3a23;--mark:#e0af68;--markink:#1a1b26;--shadow:#0008;--hover:#1d2030;
+--k:#bb9af7;--s:#9ece6a;--c:#737aa2;--f:#7aa2f7;--b:#7dcfff;--n:#ff9e64;
+--pad:clamp(16px,7vw,128px);
+--mono:ui-monospace,"Cascadia Code","JetBrains Mono","SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light;/*LIGHT*/}
+html{scroll-padding-top:6rem}
+body{font:clamp(15px,.55vw + 9px,17px)/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:1500px;
+margin:0 auto;padding:0 var(--pad) 64px;color:var(--ink);background:var(--bg)}
+h1,h2,h3,h4{line-height:1.25;margin:1.6em 0 .5em}h1{font-size:1.5em}h2{font-size:1.25em;padding-bottom:.25em;
+border-bottom:1px solid var(--line)}h3{font-size:1.08em}h4{font-size:1em;color:var(--soft)}
+p,li{max-width:100ch}li:has(details,pre,table,.diff){max-width:none}hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+blockquote{margin:1em 0;padding:.1em 1em;border-left:3px solid var(--line);color:var(--soft)}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:2px}a:hover{text-decoration-thickness:2px}
+img{max-width:100%;height:auto}
+table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid var(--line);padding:5px 10px;vertical-align:top}
+th{background:var(--card);text-align:left;font-size:.9em;color:var(--soft)}
+tr:not(.wt):hover>td{background:var(--hover)}
+li{border-radius:4px;transition:background .15s}li:hover:not(:has(li:hover)){background:var(--hover);box-shadow:-8px 0 var(--hover)}
+pre,.diff,form.ap,details.dx[open]{transition:border-color .15s}
+pre:hover,.diff:hover,form.ap:hover{border-color:var(--dim)}form.ap:hover{border-left-color:var(--link)}details.dx[open]:hover{border-left-color:var(--link)}
+tr.wt>td:hover{box-shadow:inset 2px 0 var(--line)}
+pre,code,.ix,.df{font-family:var(--mono)}
+pre{background:var(--zone);border:1px solid var(--line);border-radius:4px;padding:10px 12px;overflow-x:auto;font-size:.87em;
+line-height:1.5}
+code{background:var(--card);border-radius:3px;padding:.05em .3em;font-size:.88em;overflow-wrap:anywhere}pre code{background:none;
+padding:0;font-size:1em}
+header.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;
+margin:0 calc(-1*var(--pad)) 20px;padding:8px var(--pad);background:var(--bar);
+border-bottom:1px solid var(--line)}
+header.top nav{display:flex;flex-wrap:wrap;gap:2px}
+header.top a{padding:3px 10px;border-radius:4px;text-decoration:none;color:var(--soft);font-weight:600}
+header.top a:hover{background:var(--card);color:var(--ink)}
+header.top a.here{background:var(--card);color:var(--ink);box-shadow:inset 0 -2px var(--link)}
+nav.proj{font-size:.85em}nav.proj::after{content:"";align-self:center;width:1px;height:1.2em;margin-left:16px;background:var(--line)}
+nav.proj:last-of-type::after{display:none}
+#theme{margin-left:auto;padding:2px 9px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--soft);
+font:inherit;font-size:.85em;cursor:pointer}#theme:hover{color:var(--ink);background:var(--card)}
+.when{color:var(--dim);font-size:.85em;margin-left:8px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"\\203A";display:inline-block;width:1em;font-size:1.2em;line-height:1;margin-right:.15em;text-align:center;font-weight:700;
+color:var(--dim);transition:transform .12s}
+details[open]>summary::before{transform:rotate(90deg)}summary:hover::before{color:var(--link)}
+tr.wt>td{max-width:0;border-top:none;background:var(--zone)}tr.wt table{display:block;max-width:100%;overflow-x:auto}
+tr.wt summary,details.dx>summary{color:var(--link);font-size:.87em}
+tr.wt details[open]>summary{margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+details.dx{margin:4px 0 10px}details.dx[open]{padding-left:10px;border-left:2px solid var(--line)}
+button{font:inherit}
+button.fold,form.ap button,#foldfix,#folddiff{padding:4px 12px;border:1px solid var(--line);border-radius:4px;
+background:var(--card);color:var(--ink);cursor:pointer;font-size:.9em}
+button.fold:hover,form.ap button:hover,#foldfix:hover,#folddiff:hover{border-color:var(--link)}
+button.fold{margin:12px 0 4px}
+form.ap{margin:8px 0 14px;padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--link);border-radius:4px;
+background:var(--card)}
+form.ap button{margin-left:10px}form.ap .msg{margin-left:10px}
+#foldfix,#folddiff{position:fixed;right:12px;top:50%;display:none;box-shadow:0 1px 6px var(--shadow)}
 #folddiff{top:calc(50% + 40px)}
-details.dx{margin:4px 0 10px}details.dx>summary{cursor:pointer;color:#0b5cad;font-size:13px}
-.ix{color:#888;font:12px monospace;margin-right:2px}
-.diff{border:1px solid #ddd;margin:6px 0}.df{background:#eef;padding:2px 8px;font:13px monospace}
-.diff pre{margin:0;padding:4px 0;font-size:12.5px;background:#fff}
-.diff pre span{display:block;padding:0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
-.da{background:#e6ffec}.dd{background:#ffebe9}.dh{color:#777;background:#f6f8fa}
-.dm{background:#fffbe6}.dm del{background:#ffc1bd;color:#86181d}.dm ins{background:#abf2bc;text-decoration:none}
-i[class^=y]{font-style:normal}[class^=yk],.yow{color:#0000ff}[class^=ys]{color:#a31515}
-[class^=yc]{color:#008000;font-style:italic}.ynf,.ync,.ynd{color:#795e26}.ynb,.ybp{color:#267f99}[class^=ym]{color:#098658}
-.ok{color:#1a7f37}.bad{color:#b42318;font-weight:600}
-li b{font-size:12px;margin-left:8px}li b.stale{color:#9a6700}li b.no{color:#777;font-weight:400}
-::highlight(same){background:#ffe58a}
-tr[data-pr]>td,tr.wt summary{transition:background 1s}tr.fresh>td,summary.fresh{background:#fff1b8}
-.tag{margin-left:8px;padding:0 6px;border-radius:8px;background:#d97706;color:#fff;font-size:11px;font-weight:600}
-</style>"""
+.ix{color:var(--dim);font-size:.8em;margin-right:2px}
+.diff{border:1px solid var(--line);border-radius:4px;margin:6px 0;overflow:hidden}
+.df{background:var(--card);border-bottom:1px solid var(--line);padding:3px 10px;font-size:.84em;color:var(--soft)}
+.diff pre{margin:0;padding:4px 0;border:0;border-radius:0;font-size:.82em;background:var(--bg)}
+.diff pre span{display:block;padding:0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.da{background:var(--add)}.dd{background:var(--del)}.dh{color:var(--dim);background:var(--hunk)}
+.dm{background:var(--mod)}.dm del{background:var(--cut);color:var(--cutink)}.dm ins{background:var(--ins);text-decoration:none}
+i[class^=y]{font-style:normal}[class^=yk],.yow{color:var(--k)}[class^=ys]{color:var(--s)}
+[class^=yc]{color:var(--c);font-style:italic}.ynf,.ync,.ynd{color:var(--f)}.ynb,.ybp{color:var(--b)}[class^=ym]{color:var(--n)}
+.ok{color:var(--ok)}.bad{color:var(--bad);font-weight:600}
+p.ok,p.bad{padding:4px 10px;border-left:3px solid currentColor;background:var(--zone);max-width:none}
+li b{font-size:.8em;margin-left:8px}li b.stale{color:var(--warn)}li b.no{color:var(--dim);font-weight:400}
+::highlight(same){background:var(--mark);color:var(--markink)}
+tr[data-pr]>td,tr.wt summary{transition:background 1s}tr.fresh>td,summary.fresh{background:var(--flash)}
+.tag{margin-left:8px;padding:0 7px;border-radius:8px;background:var(--tag);color:var(--tagink);font-size:.72em;font-weight:700}
+@media(max-width:700px){td,th{padding:4px 6px}#theme{margin-left:0}}
+@media print{header.top,#foldfix,#folddiff,button.fold{display:none}}
+</style>""".replace("/*LIGHT*/", LIGHT)
 
 SCRIPT = """<button id=foldfix></button><button id=folddiff></button><script>
 // Sections the user opened or closed are remembered per page, against how the page first draws them (code diffs
@@ -1092,6 +1151,17 @@ document.addEventListener("htmx:afterSwap", () => {
   if (find) scrollBy(0, find().getBoundingClientRect().top - top);
   placeFold();
 });
+// The top bar marks where the reader is: the project, and the section whose address the page's starts with.
+for (const nav of document.querySelectorAll("header.top nav")) {
+  const here = [...nav.querySelectorAll("a")].filter(a => location.pathname.startsWith(a.pathname))
+    .sort((a, b) => b.pathname.length - a.pathname.length)[0];
+  here?.classList.add("here");
+}
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  try { localStorage.setItem("owner-dash-theme", root.dataset.theme) } catch (e) {}
+};
 </script>"""
 
 
@@ -1101,7 +1171,8 @@ def page(project, title, body):
                                   f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/briefs/">Briefs</a>'
                                   f'<a href="/{project}/reports/">Reports</a></nav>')
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title>{STYLE}"
-            f'<script src="/static/htmx.min.js"></script><nav>{nav}</nav>{sub}{body}{SCRIPT}')
+            f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj>{nav}</nav>{sub}'
+            f'<button id=theme title="Switch between light and dark">light / dark</button></header>{body}{SCRIPT}')
 
 
 def pr_number(path):
