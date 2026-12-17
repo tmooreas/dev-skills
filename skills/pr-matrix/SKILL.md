@@ -63,15 +63,15 @@ land before another ranks above it, whatever the scores. That covers a stacked P
 (owner 2026-11-02), a known conflict whose fix is assigned to the later PR, and any
 declared order (e.g. "merge #499 with #510"). Among PRs free to go in any order, higher
 score first. Every PR waiting on the owner is in it: no second "also ready" table (owner
-2026-11-02, "all ready prs should be in one list ordered by pr matrix criteria").
+2026-11-02).
 `dash_matrix.py put` builds that order: it reads each PR's stack base from GitHub, and
 `put(after={N: M})` adds a declared order or a conflict fixed in the later PR. An approved PR leaves the table (owner
-2026-11-09, "theyre beyond me so dont need to be there anymore"). One line above the
+2026-11-09). One line above the
 table, "Approved, merging (nothing needed from you)", lists them in merge order with
 what each waits on. Whether an approval carries over a merge from main or a rebase is decided
 by tracker's "Owner approvals". A PR that needs a re-look goes back into the
 table only once it is ready to act on; a PR the owner should not act on yet never sits in the
-table (owner 2026-11-09, "dont put it where stuff im supposed to approve goes").
+table (owner 2026-11-09).
 The tracker merges in that order; an approved PR waits behind an unapproved one it
 conflicts with or depends on.
 
@@ -87,8 +87,7 @@ conflicts with or depends on.
 Under the table:
 
 1. **Your decisions, in order:** the owner's open questions from the tracker's worklist,
-   one line each, short ones to answer in chat, bigger ones as briefs (owner 2026-11-09:
-   "keep the decisions flowing to me").
+   one line each, short ones to answer in chat, bigger ones as briefs (owner 2026-11-09).
    Link each brief awaiting approval to `/<project>/briefs/<name>.md` in this list;
    its page holds the approve button. Home has no separate brief listing, only Briefs navigation.
 2. **Parked by you:** what the owner parked; it is not asked again.
@@ -104,10 +103,9 @@ Read-only toward the repository. Approvals and merges go through the tracker's m
 After sending, post the same text with
 `<repo>/bin/owner-dash --project <repository-name> put matrix -`; the owner reads it at
 `http://localhost:8765`. Repost it whenever a PR becomes ready for approval, is approved,
-merges or goes on hold, in the same turn as the chat update (owner 2026-10-29: "this is
-the new system"). Every PR with a posted walkthrough sits in a table row, even while it
+merges or goes on hold, in the same turn as the chat update (owner 2026-10-29). Every PR with a posted walkthrough sits in a table row, even while it
 finishes checks, with its status in the row: the dash attaches walkthroughs to table rows
-only (owner 2026-10-29: "368 is not on the dash yet").
+only (owner 2026-10-29).
 `bin/dash_matrix.py` edits a posted matrix in place: `put` renumbers the rows, refuses a
 score-order break (rows whose text says `at the bottom (your call)` sit last by the owner's
 choice), and reposts; `relook N SECTION0_FILE BASE` prepends a section 0 to a posted

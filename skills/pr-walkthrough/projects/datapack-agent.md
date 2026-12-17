@@ -94,8 +94,7 @@ walkthroughs.
 - **Plausibility bands:** thresholds on size, share or direction (row counts, %
   shares, "one-directional", relative-deviation bins) that decide what the data means
   or which of two values wins, e.g. the deleted GP classifier ("sporadic" mismatch
-  rewritten, "systematic" kept; owner 2026-10-09: "a really bad plausibility band
-  antipattern"). The deal's declaration or the associate at CP1 decides; code flags.
+  rewritten, "systematic" kept; owner 2026-10-09). The deal's declaration or the associate at CP1 decides; code flags.
 - **Duplication:** review-pr section 1's search by operation, in DPA's words: the file path
   read (`02_intermediate`, `read_parquet`), the operation (`itertuples` -> `ws.append`,
   `ws.cell` loops), the literal set (the six table names). Layer rules hide copies here:
