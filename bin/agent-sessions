@@ -2,14 +2,14 @@
 """Reopen the agent sessions that were open when the machine went down.
 
   record    write the interactive Claude Code and omp sessions open now to this boot's file
-  restore   open one Windows Terminal tab per session in the newest file from an earlier boot
-  open KEY  resume one restored session in this terminal (what each tab runs)
+  restore   open one WSL window per session in the newest file from an earlier boot
+  open KEY  resume one restored session in this terminal (what each window runs)
   install   start the timer that runs record every minute, and add the Windows Startup entry that runs restore at logon
 
 A Claude Code session comes from Claude Code's own record of it, ~/.claude/sessions/<pid>.json, checked against the
 live process. An omp session is the session file that an omp process on a terminal holds open. Each boot of the Linux
 side writes its own file under ~/.local/state/agent-sessions/, so a restart never overwrites what was open before it.
-restore skips a session that is open again and deletes the earlier boots' files once the tabs are launched. A session
+restore skips a session that is open again and deletes the earlier boots' files once the windows are launched. A session
 closed more than a minute before the restart is not reopened. Stdlib only; run from WSL.
 """
 from __future__ import annotations
@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Literal
 
 START, TTY = 19, 4  # /proc/<pid>/stat fields 22 (start time) and 7 (terminal), counted after the command name
+WINDOWS_CWD = "/mnt/c"  # cmd.exe cannot start in a Linux folder
 
 SERVICE = """[Unit]
 Description=Record the open agent sessions
@@ -159,12 +160,10 @@ def earlier(state: Path, boot: str) -> list[Path]:
     return sorted(files, key=lambda path: read(path)[0])
 
 
-def tabs(sessions: list[Session], distro: str, me: str) -> list[str]:
-    """One wt.exe call that opens a tab per session; each tab runs open KEY, so no path or quote crosses to Windows."""
-    argv = ["wt.exe", "-w", "0"]
-    for n, session in enumerate(sessions):
-        argv += ([";"] if n else []) + ["new-tab", "wsl.exe", "-d", distro, "-e", me, "open", key(session)]
-    return argv
+def windows(sessions: list[Session], distro: str, me: str) -> list[list[str]]:
+    """One command per session, each opening a new WSL window, as starting wsl.exe by hand does. The window runs
+    open KEY, so no path or quote crosses to Windows."""
+    return [["cmd.exe", "/c", "start", "wsl.exe", "-d", distro, "-e", me, "open", key(s)] for s in sessions]
 
 
 def plain(value: str, what: str) -> str:
@@ -205,18 +204,19 @@ def restore(args: argparse.Namespace) -> None:
     at, recorded = read(files[-1])
     now = {key(s) for s in open_sessions(Path.home(), Path("/proc"))}
     todo = [s for s in recorded if key(s) not in now]
-    argv = tabs(todo, distro(), me()) if todo else []
+    commands = windows(todo, distro(), me())
     if args.dry_run:
-        print(shlex.join(argv) if argv else "agent-sessions: every recorded session is open already")
+        print("\n".join(map(shlex.join, commands)) or "agent-sessions: every recorded session is open already")
         return
-    if argv:
+    if commands:
         write(state / "restored.json", at, todo)
+    for argv in commands:
         try:
-            code = subprocess.run(argv, stdin=subprocess.DEVNULL).returncode
+            code = subprocess.run(argv, stdin=subprocess.DEVNULL, cwd=WINDOWS_CWD).returncode
         except FileNotFoundError:
-            sys.exit("agent-sessions: wt.exe not found; the earlier boot's file is kept")
+            sys.exit("agent-sessions: cmd.exe not found; the earlier boot's file is kept")
         if code:
-            sys.exit(f"agent-sessions: wt.exe exited {code}; the earlier boot's file is kept, run restore again")
+            sys.exit(f"agent-sessions: cmd.exe exited {code}; the earlier boot's file is kept, run restore again")
     for path in files:
         path.unlink()
     print(f"agent-sessions: reopened {len(todo)} of the {len(recorded)} session(s) recorded at {at}")
@@ -256,7 +256,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("record").set_defaults(run=record)
     p_restore = commands.add_parser("restore")
-    p_restore.add_argument("--dry-run", action="store_true", help="print the wt.exe command and change nothing")
+    p_restore.add_argument("--dry-run", action="store_true", help="print the commands and change nothing")
     p_restore.set_defaults(run=restore)
     p_open = commands.add_parser("open")
     p_open.add_argument("key")
