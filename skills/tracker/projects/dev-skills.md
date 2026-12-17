@@ -9,3 +9,17 @@
 - **The owner still approves** a PR that makes a choice they did not make, changes
   something they did not mention, or loosens an approval or merge rule in any skill.
   Say which of the three it is when asking.
+- **Whoever merges pushes the change out to the child agents** (owner 2026-12-17). A
+  merge to main is not finished until the installs the owner's agents load from have
+  it; they are not left to pull for themselves. After each merge, in this order:
+  1. fast-forward the live checkout the skills are linked from (`git merge --ff-only`;
+     an uncommitted edit of the owner's stays as it is, and a checkout that will not
+     fast-forward is reported, not forced);
+  2. when `tools/owner-dash/` changed, restart `owner-dash.service` and confirm the
+     page answers;
+  3. link any new skill into the agents' skill folders (README, "Use");
+  4. tell each running child session whose brief the change affects what changed, in
+     one line, through the tracker's handoff transport.
+  Say in the merge note which of these were done and name what could not be reached
+  from here (for example plugin copies uploaded to Claude), so the owner knows what is
+  still on the old version.
