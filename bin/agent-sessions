@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Reopen the agent sessions that were open when the machine went down.
+
+  record    write the interactive Claude Code and omp sessions open now to this boot's file
+  restore   open one Windows Terminal tab per session in the newest file from an earlier boot
+  open KEY  resume one restored session in this terminal (what each tab runs)
+  install   start the timer that runs record every minute, and add the Windows Startup entry that runs restore at logon
+
+A Claude Code session comes from Claude Code's own record of it, ~/.claude/sessions/<pid>.json, checked against the
+live process. An omp session is the session file that an omp process on a terminal holds open. Each boot of the Linux
+side writes its own file under ~/.local/state/agent-sessions/, so a restart never overwrites what was open before it.
+restore skips a session that is open again and deletes the earlier boots' files once the tabs are launched. A session
+closed more than a minute before the restart is not reopened. Stdlib only; run from WSL.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+START, TTY = 19, 4  # /proc/<pid>/stat fields 22 (start time) and 7 (terminal), counted after the command name
+
+SERVICE = """[Unit]
+Description=Record the open agent sessions
+
+[Service]
+Type=oneshot
+ExecStart={me} record
+"""
+TIMER = """[Unit]
+Description=Record the open agent sessions every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
+"""
+STARTUP = '@echo off\r\nstart "" /min wsl.exe -d {distro} -e {me} restore\r\n'
+
+
+@dataclass(frozen=True)
+class Claude:
+    session_id: str
+    cwd: str
+    runtime: Literal["claude"] = "claude"
+
+
+@dataclass(frozen=True)
+class Omp:
+    file: str
+    cwd: str
+    runtime: Literal["omp"] = "omp"
+
+
+Session = Claude | Omp
+
+
+def key(session: Session) -> str:
+    return session.session_id if isinstance(session, Claude) else Path(session.file).stem
+
+
+def command(session: Session) -> list[str]:
+    if isinstance(session, Claude):
+        return ["claude", "--resume", session.session_id]
+    return ["omp", "--restore", session.file]
+
+
+def parse(item: object) -> Session:
+    match item:
+        case {"runtime": "claude", "session_id": str(session_id), "cwd": str(cwd)}:
+            return Claude(session_id, cwd)
+        case {"runtime": "omp", "file": str(file), "cwd": str(cwd)}:
+            return Omp(file, cwd)
+    raise ValueError(f"not a session: {item!r}")
+
+
+def stat_fields(proc: Path, pid: int) -> list[str] | None:
+    try:
+        return (proc / str(pid) / "stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()
+    except OSError:
+        return None
+
+
+def claude_sessions(home: Path, proc: Path) -> list[Session]:
+    """Claude Code's record of each interactive session whose process is still the one that wrote it."""
+    found: list[Session] = []
+    for record in sorted((home / ".claude" / "sessions").glob("*.json")):
+        try:
+            item = json.loads(record.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        match item:
+            case {"kind": "interactive", "pid": int(pid), "procStart": str(started), "sessionId": str(session_id),
+                  "cwd": str(cwd)}:
+                fields = stat_fields(proc, pid)
+                if fields is not None and fields[START] == started:
+                    found.append(Claude(session_id, cwd))
+            case {"kind": str()}:
+                pass
+            case _:
+                print(f"agent-sessions: {record} is not a session record this version reads", file=sys.stderr)
+    return found
+
+
+def omp_sessions(home: Path, proc: Path) -> list[Session]:
+    """The one session file each omp process on a terminal holds open; a headless run (-p) is not a session to reopen."""
+    sessions, found = home / ".omp" / "agent" / "sessions", []
+    for entry in sorted(proc.iterdir()):
+        if not entry.name.isdigit():
+            continue
+        try:
+            argv = (entry / "cmdline").read_bytes().split(b"\0")
+            if Path(os.fsdecode(argv[0])).name != "omp" or b"-p" in argv or b"--print" in argv:
+                continue
+            fields = stat_fields(proc, int(entry.name))
+            if fields is None or fields[TTY] == "0":
+                continue
+            held = {Path(os.readlink(fd)) for fd in (entry / "fd").iterdir()}
+            cwd = os.readlink(entry / "cwd")
+        except OSError:
+            continue
+        files = sorted(path for path in held if path.suffix == ".jsonl" and path.parent.parent == sessions)
+        if len(files) == 1:
+            found.append(Omp(str(files[0]), cwd))
+        elif files:
+            print(f"agent-sessions: omp process {entry.name} holds {len(files)} session files; not recorded",
+                  file=sys.stderr)
+    return found
+
+
+def open_sessions(home: Path, proc: Path) -> list[Session]:
+    return claude_sessions(home, proc) + omp_sessions(home, proc)
+
+
+def write(path: Path, at: str, sessions: list[Session]) -> None:
+    scratch = path.with_name(path.name + ".tmp")
+    scratch.write_text(json.dumps({"at": at, "sessions": [asdict(s) for s in sessions]}, indent=1) + "\n",
+                       encoding="utf-8")
+    scratch.replace(path)
+
+
+def read(path: Path) -> tuple[str, list[Session]]:
+    item = json.loads(path.read_text(encoding="utf-8"))
+    return str(item["at"]), [parse(s) for s in item["sessions"]]
+
+
+def earlier(state: Path, boot: str) -> list[Path]:
+    """The files of every boot but this one, oldest first by the time each was last written."""
+    files = [path for path in state.glob("boot-*.json") if path.name != f"boot-{boot}.json"]
+    return sorted(files, key=lambda path: read(path)[0])
+
+
+def tabs(sessions: list[Session], distro: str, me: str) -> list[str]:
+    """One wt.exe call that opens a tab per session; each tab runs open KEY, so no path or quote crosses to Windows."""
+    argv = ["wt.exe", "-w", "0"]
+    for n, session in enumerate(sessions):
+        argv += ([";"] if n else []) + ["new-tab", "wsl.exe", "-d", distro, "-e", me, "open", key(session)]
+    return argv
+
+
+def plain(value: str, what: str) -> str:
+    if not value or any(c.isspace() or c in "\"';&|" for c in value):
+        sys.exit(f"agent-sessions: {what} {value!r} cannot go on a Windows command line as it is")
+    return value
+
+
+def state_dir() -> Path:
+    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "agent-sessions"
+
+
+def boot_id() -> str:
+    return Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+
+
+def me() -> str:
+    return plain(str(Path(__file__).resolve()), "this script's path")
+
+
+def distro() -> str:
+    return plain(os.environ.get("WSL_DISTRO_NAME", ""), "the WSL distribution name (WSL_DISTRO_NAME)")
+
+
+def record(args: argparse.Namespace) -> None:
+    state = state_dir()
+    state.mkdir(parents=True, exist_ok=True)
+    write(state / f"boot-{boot_id()}.json", datetime.now(timezone.utc).isoformat(timespec="seconds"),
+          open_sessions(Path.home(), Path("/proc")))
+
+
+def restore(args: argparse.Namespace) -> None:
+    state = state_dir()
+    files = earlier(state, boot_id()) if state.is_dir() else []
+    if not files:
+        print("agent-sessions: nothing from an earlier boot to reopen")
+        return
+    at, recorded = read(files[-1])
+    now = {key(s) for s in open_sessions(Path.home(), Path("/proc"))}
+    todo = [s for s in recorded if key(s) not in now]
+    argv = tabs(todo, distro(), me()) if todo else []
+    if args.dry_run:
+        print(shlex.join(argv) if argv else "agent-sessions: every recorded session is open already")
+        return
+    if argv:
+        write(state / "restored.json", at, todo)
+        try:
+            code = subprocess.run(argv, stdin=subprocess.DEVNULL).returncode
+        except FileNotFoundError:
+            sys.exit("agent-sessions: wt.exe not found; the earlier boot's file is kept")
+        if code:
+            sys.exit(f"agent-sessions: wt.exe exited {code}; the earlier boot's file is kept, run restore again")
+    for path in files:
+        path.unlink()
+    print(f"agent-sessions: reopened {len(todo)} of the {len(recorded)} session(s) recorded at {at}")
+
+
+def open_one(args: argparse.Namespace) -> None:
+    _, sessions = read(state_dir() / "restored.json")
+    session = next((s for s in sessions if key(s) == args.key), None)
+    if session is None:
+        sys.exit(f"agent-sessions: {args.key} is not in the restored list")
+    try:
+        os.chdir(session.cwd)
+    except OSError as error:
+        sys.exit(f"agent-sessions: cannot enter {session.cwd} ({error})")
+    os.execvp("bash", ["bash", "-lic", f"{shlex.join(command(session))}; exec bash"])
+
+
+def install(args: argparse.Namespace) -> None:
+    units = Path.home() / ".config" / "systemd" / "user"
+    units.mkdir(parents=True, exist_ok=True)
+    (units / "agent-sessions-record.service").write_text(SERVICE.format(me=me()), encoding="utf-8")
+    (units / "agent-sessions-record.timer").write_text(TIMER, encoding="utf-8")
+    for cmd in (["systemctl", "--user", "daemon-reload"],
+                ["systemctl", "--user", "enable", "--now", "agent-sessions-record.timer"]):
+        subprocess.run(cmd, check=True)
+    folder = subprocess.run(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "[Environment]::GetFolderPath('Startup')"],
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, check=True).stdout.strip()
+    startup = Path(subprocess.run(["wslpath", "-u", folder], capture_output=True, text=True,
+                                  check=True).stdout.strip()) / "agent-sessions.cmd"
+    startup.write_bytes(STARTUP.format(distro=distro(), me=me()).encode("ascii"))
+    print(f"agent-sessions: timer agent-sessions-record.timer enabled; Startup entry at {startup}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("record").set_defaults(run=record)
+    p_restore = commands.add_parser("restore")
+    p_restore.add_argument("--dry-run", action="store_true", help="print the wt.exe command and change nothing")
+    p_restore.set_defaults(run=restore)
+    p_open = commands.add_parser("open")
+    p_open.add_argument("key")
+    p_open.set_defaults(run=open_one)
+    commands.add_parser("install").set_defaults(run=install)
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

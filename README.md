@@ -101,6 +101,23 @@ Windows for the time since the last keyboard or mouse input (`GetLastInputInfo`,
 and reads or stores nothing else; `--idle-after SECONDS` moves the line from the default 900 (15 minutes). The tracker skill
 ("Owner approvals") says what an orchestrator does with each state. Tests: `python3 tools/tests/test_owner_presence.py`.
 
+## Agent sessions
+
+`bin/agent-sessions` reopens the agent sessions that were open when the machine went down. `record` writes the
+interactive Claude Code and omp sessions open now to this boot's file under `~/.local/state/agent-sessions/`.
+`restore` opens one Windows Terminal tab per session in the newest file from an earlier boot, in the session's folder,
+running `claude --resume <id>` or `omp --restore <file>`; it skips a session that is open again, and
+`restore --dry-run` prints the command and changes nothing. `install` enables a systemd user timer that runs
+`record` every minute and writes `agent-sessions.cmd` to the Windows Startup folder, which runs `restore` at logon.
+Both are lasting changes to the machine, so the owner says yes before `install` runs (guardrails). To remove them:
+`systemctl --user disable --now agent-sessions-record.timer` and delete the Startup file.
+
+Not reopened: headless runs (`-p`), background commands, and a session closed more than a minute before the restart.
+omp goes on with the turn that was interrupted; a Claude Code session comes back waiting for the next message. A Claude
+Code session is read from Claude Code's own per-process record (`~/.claude/sessions/<pid>.json`), which is not a
+documented format: a record the tool cannot read is named on stderr and left out.
+Tests: `python3 tools/tests/test_agent_sessions.py`.
+
 ## Check
 
 `bin/check` runs every test file in the repository and the tracker's mutation harness. It prints one line per step
