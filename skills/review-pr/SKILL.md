@@ -111,6 +111,11 @@ implementer identity from project signatures/trailers or other source evidence;
 never independently review your own implementation. Unknown ownership stays
 unknown, with inference labeled.
 
+When the brief carries a wrong-answers list (tracker, "Handoffs": a new session's first
+design), test the design against every entry: run or reason through the case that broke
+the earlier design and state, by id, whether this one survives it. An entry not tested
+is NOT_REVIEWED for that entry, never an implied pass.
+
 Pin the exact 40-hex head and current main/base. Inspect every hunk and enough
 surrounding module code to understand siblings and consumers. Fetch only when
 permitted; use a detached isolated worktree if execution requires one. Large

@@ -323,6 +323,16 @@ to owner choices go to the owner, batched. Never invent an approval or broaden i
 Prefer direct author/reviewer evidence exchange where available; otherwise share
 small artifacts, not full transcripts through the orchestrator.
 
+**A new session's first design goes to the reviewer before the owner** (owner
+2026-12-17). When a session takes over a line of work, the orchestrator sends its
+first design to the independent reviewer together with the wrong-answers list: every
+design already tried on this problem and the concrete case that broke it. The reviewer
+tests the new design against each entry, by id, as well as its usual checks, and the
+owner sees the design only after that verdict. The list is a file in the project's
+repository, next to its open items, added to when a design is rejected; a new session
+does not inherit the old one's memory, and a list carried across by hand in chat reaches
+whoever the owner happened to paste it to and nobody else.
+
 Use a cheaper **mechanical executor** only for a predetermined, explicitly
 permitted task with a fixed spec (see "Route by kind of work"). It is not a
 reviewer or substitute implementer. Normally
