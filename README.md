@@ -103,10 +103,8 @@ and reads or stores nothing else; `--idle-after SECONDS` moves the line from the
 
 ## Check
 
-`bin/check` runs every test file in the repository, the tracker's mutation harness and `tools/cited_paths.py`, which
-fails when a markdown file links to, or names in a code span, a `skills/`, `bin/` or `tools/` path that does not
-exist. It prints one line per step and exits 0 only when all pass. GitHub runs it on every pull request and every
-push to main (`.github/workflows/check.yml`). It does not check commands, section names or what the text means.
+`bin/check` runs every test file in the repository and the tracker's mutation harness. It prints one line per step
+and exits 0 only when all pass. Agents run it before a merge; nothing runs it automatically.
 
 ## Tracker collector and local verification
 

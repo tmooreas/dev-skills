@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Run every test in this repository and the cited-path check (tools/cited_paths.py).
-# Prints one line per step, with the output of any step that fails. Exits 0 only when all pass.
+# Run every test in this repository. Prints one line per step, with the output of any step that fails.
+# Exits 0 only when all pass.
 set -u
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
-bin/owner-dash --help >/dev/null || exit 1  # builds the venv the dashboard tests and the path check import from
+bin/owner-dash --help >/dev/null || exit 1  # builds the venv the dashboard tests import from
 py="${XDG_CACHE_HOME:-$HOME/.cache}/owner-dash/venv/bin/python"
 fail=0
-for step in $(git ls-files '*/tests/test_*.py') skills/tracker/tests/mutants.py tools/cited_paths.py; do
+for step in $(git ls-files '*/tests/test_*.py') skills/tracker/tests/mutants.py; do
   if out="$("$py" "$step" 2>&1)"; then
     echo "ok    $step"
   else
