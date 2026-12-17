@@ -101,6 +101,13 @@ Windows for the time since the last keyboard or mouse input (`GetLastInputInfo`,
 and reads or stores nothing else; `--idle-after SECONDS` moves the line from the default 900 (15 minutes). The tracker skill
 ("Owner approvals") says what an orchestrator does with each state. Tests: `python3 tools/tests/test_owner_presence.py`.
 
+## Check
+
+`bin/check` runs every test file in the repository, the tracker's mutation harness and `tools/cited_paths.py`, which
+fails when a markdown file links to, or names in a code span, a `skills/`, `bin/` or `tools/` path that does not
+exist. It prints one line per step and exits 0 only when all pass. GitHub runs it on every pull request and every
+push to main (`.github/workflows/check.yml`). It does not check commands, section names or what the text means.
+
 ## Tracker collector and local verification
 
 The bundled stdlib Python collector is read-only toward GitHub and watched source:
