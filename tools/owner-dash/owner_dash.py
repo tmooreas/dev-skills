@@ -1364,10 +1364,13 @@ def wake(project, woken):
         else:
             command = (["claude", "--resume", Path(session["file"]).stem, "-p", prompt] if claude else
                        ["omp", "--resume", session["file"], "--cwd", session["cwd"], "--max-time", "90m", "-p", prompt])
-            with (base / "wake.log").open("a", encoding="utf-8") as log:
-                woken.append(subprocess.Popen(command, cwd=session["cwd"], stdin=subprocess.DEVNULL, stdout=log,
-                                              stderr=subprocess.STDOUT, start_new_session=True))
-            what = "the session was down, so a resume was started"
+            try:
+                with (base / "wake.log").open("a", encoding="utf-8") as log:
+                    woken.append(subprocess.Popen(command, cwd=session["cwd"], stdin=subprocess.DEVNULL, stdout=log,
+                                                  stderr=subprocess.STDOUT, start_new_session=True))
+                what = "the session was down, so a resume was started"
+            except OSError as error:
+                what = f"the session is down and a resume could not be started ({error}); start one"
     else:
         what = "no session is known to resume; start one"
     mark.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "what": what}), encoding="utf-8")

@@ -115,5 +115,26 @@ class Notices(Turn):
         self.assertEqual(owner_dash.inbox_lines("alpha"), [])
 
 
+class Wake(unittest.TestCase):
+    def test_a_resume_that_cannot_start_is_reported_and_the_watcher_lives(self):
+        root = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(owner_dash, "ROOT", root))
+        self.enterContext(mock.patch.object(owner_dash, "notify"))
+        self.enterContext(mock.patch.object(owner_dash, "WAKE_AFTER", 0))
+        self.enterContext(mock.patch.object(owner_dash.subprocess, "Popen", side_effect=FileNotFoundError(2, "No such file", "omp")))
+        base = root / "alpha"
+        base.mkdir()
+        (base / "inbox.jsonl").write_text(json.dumps(APPROVAL) + "\n", encoding="utf-8")
+        session = root / "session.jsonl"
+        session.touch()
+        (base / "session.json").write_text(json.dumps({"file": str(session), "cwd": str(root), "runtime": "omp"}))
+        out, woken = io.StringIO(), []
+        with contextlib.redirect_stdout(out):
+            owner_dash.wake("alpha", woken)
+        self.assertEqual(woken, [])
+        self.assertIn("could not be started", out.getvalue())
+        self.assertIn("could not be started", json.loads((base / "wake.json").read_text())["what"])
+
+
 if __name__ == "__main__":
     unittest.main()
