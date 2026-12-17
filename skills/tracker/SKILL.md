@@ -46,7 +46,7 @@ A skill invocation is not approval of any PR or a production action.
 
 1. Record every requested PR/task separately, latest priority overrides,
    acceptance criteria, owner approvals and deferrals. Keep one **worklist** (owner
-   2026-11-06: "work linearly and keep a worklist when i give u more"): the owner's
+   2026-11-06): the owner's
    asks in arrival order, kept in the runtime's todo list and the ledger. Append each
    new ask; finish the current item or explicitly block it, then advance. A new message
    does not erase outstanding work; an explicit priority override takes effect. The
@@ -105,9 +105,7 @@ text when the runtime supports messages. Do not export unrelated/private payload
   Keep the same reviewer across rounds. A separately requested additional review
   is explicit, not an automatic extra model call. Independent means not the
   implementer, including when both use the same provider/model.
-- **Route by kind of work** (owner 2026-10-23: "delegate more mechanical eg git work
-  to sonnet 5.5 in well scoped briefs"; 2026-11-09: "r we using sonnet for mechanical
-  work"). The project adapter names one model per role:
+- **Route by kind of work** (owner 2026-10-23, 2026-11-09). The project adapter names one model per role:
   - **mechanical executor**, a cheaper model (e.g. Sonnet): work with a fixed spec and
     no design choice: syncs and merges from main, rebases with a stated conflict rule,
     test and CI reruns, golden rebakes to a stated spec, screenshots, walkthroughs of
@@ -172,9 +170,7 @@ text when the runtime supports messages. Do not export unrelated/private payload
   scope, how it is checked, and a line **"Judgments in code:"** listing each place
   the code decides what data means and who should decide it instead ("none" only
   after checking). A BLOCKED review is reported and stops; the next brief waits.
-- **Screen every option before the owner sees it** (owner 2026-10-08: "it's a tax
-  on me to always be reading these questions and seeing if you're secretly
-  suggesting a parser"). Check each option, brief and recommendation against
+- **Screen every option before the owner sees it** (owner 2026-10-08). Check each option, brief and recommendation against
   review-pr's blocking red flags first (custom parsers, code deciding meaning,
   structure dropped then re-parsed, fail-open, duplicate owners). An option that
   violates one is not offered, not even as the alternative; redesign it or drop it.
@@ -208,9 +204,7 @@ text when the runtime supports messages. Do not export unrelated/private payload
 Lanes, test suites and other projects' agents share one machine's memory (DPA: a WSL
 box that crashed out of memory on 2026-10-08).
 
-- **Dispatch by measured headroom and job weight**, not a fixed count (owner 2026-11-05:
-  "you as the dispatcher should be intelligently checking memory etc and dispatching if
-  theres space ... discern based on agent weight"). Read available memory before each
+- **Dispatch by measured headroom and job weight**, not a fixed count (owner 2026-11-05). Read available memory before each
   launch. Review, text and mechanical lanes are light; builds, ingests and real-data
   runs are heavy. The project adapter gives the sizes and the margin.
 - **Heavy runs go through a lock wrapper** that holds one of a few slots and starts the
@@ -278,8 +272,7 @@ A synthetic boundary scenario must be labeled as such, not a real future event.
 - **The reviewer's brief carries the owner's request verbatim**, the words as given,
   never a paraphrase, and asks review-pr's scope question: does the diff do exactly
   what was asked, no less and no more, and is every new line needed? (owner
-  2026-11-23: "The GPT reviewers passed #635, #636 and #616, which were exactly your
-  three catches"; the question aims their time at what the orchestrator caught by hand.)
+  2026-11-23; the question aims their time at what the orchestrator caught by hand.)
 - **Known-and-unfixed items live in the repository, not the chat** (owner 2026-12-09).
   The project keeps one tracked list of them, a file or an issue per item, named in its
   adapter. A finding that is deferred goes on the list in the same turn; the ledger and
@@ -300,8 +293,7 @@ A synthetic boundary scenario must be labeled as such, not a real future event.
   Mechanical docs/baseline integration gets a scoped final-head check, not an
   unreviewed exemption or repeated whole audit. Runtime conflict resolution needs
   substantive re-review. Never apply labels or narrow tests merely to suppress CI.
-- **Which findings become fixes** (owner 2026-11-02, DPA: "some of those serious bugs
-  are quite outlandish"): before a finding becomes a fix, try its trigger on real data
+- **Which findings become fixes** (owner 2026-11-02, DPA): before a finding becomes a fix, try its trigger on real data
   and ordinary workflows and class it SEEN, LIKELY or CONTRIVED (review-pr). SEEN and
   LIKELY are fixed. CONTRIVED goes on the backlog, unless it sits in code the PR itself
   adds: that is fixed in the PR (DPA #505: unknown-cost rows that cancel). Never call a
@@ -387,8 +379,8 @@ and ledger every approval you act on.
 - **An approved PR gets no new commits** beyond that carry-over. A follow-up change,
   even one the owner asks for while approving, is its own PR, stacked if it needs the
   first (e.g. DPA #503 approved, its relabel became #518).
-- **Check the dashboard and approvals at the start of every turn** (owner 2026-11-23:
-  "dash down", "r u not tracking?" and the post-restart pings go away). The dashboard
+- **Check the dashboard and approvals at the start of every turn** (owner 2026-11-23;
+  the post-restart pings go away). The dashboard
   (`owner-dash serve`) and the approval watcher (`owner-dash watch`) run as systemd
   user services that start at boot and restart on failure, installed once with
   `bin/owner-dash install --port <port>` (README). The watcher copies each new
@@ -405,8 +397,7 @@ and ledger every approval you act on.
   watcher loop in its place.
 - **Ask the owner when they are at the keyboard** (owner 2026-12-13). Before a question
   that only the owner can answer, run `bin/owner-presence`. `active`: ask now, in chat.
-  `idle`: do not ask in chat, and do not stop or slow down (owner 2026-12-13: "that
-  doesnt mean stop working, just stop asking me stuff"). Put the question under the
+  `idle`: do not ask in chat, and do not stop or slow down (owner 2026-12-13). Put the question under the
   matrix's "Your decisions", keep working on everything that does not depend on the
   answer, and ask in chat once the command says `active` again. `unknown`: ask and
   carry on, as if the command did not exist. It reads how long since the last keyboard or mouse input and nothing else, and
@@ -427,14 +418,11 @@ Talking to the owner:
   (pr-walkthrough Rules).
 - After each merge, say what merged and what is next: the next PR in matrix order and
   what the merge unblocked.
-- Ask a short decision in chat; put anything longer in a brief (owner 2026-11-09: "if
-  they are just brief enough for chat just ask me here otherwise brief ... i dont need
-  everything to be a brief"). Do not ask again what the owner parked.
+- Ask a short decision in chat; put anything longer in a brief (owner 2026-11-09). Do not ask again what the owner parked.
 - What does not fit the chat (eval scorecards, comparisons, system diagrams) goes on
   the dashboard: `owner-dash --project <p> put report <name> <file>`, reposted on every
   rerun (owner 2026-11-02). Post the result the owner reads, not working notes. The
-  dashboard renders CommonMark with tables only: no mermaid (owner 2026-11-09, on a
-  mermaid diagram: "it didnt render"); draw diagrams in ASCII inside a code block.
+  dashboard renders CommonMark with tables only: no mermaid (owner 2026-11-09); draw diagrams in ASCII inside a code block.
 
 For every requested item report actual checks, omissions, CI/conflicts,
 dependencies, named owner and next action. Missing proof stays visible; do not

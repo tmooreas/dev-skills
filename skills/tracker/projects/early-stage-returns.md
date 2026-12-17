@@ -6,8 +6,7 @@ specifics; generic orchestration policy stays in the skill.
 ## The deal corpus
 
 A change to a house default or to a question `esr assumptions plan` asks is proven on
-the corpus before the PR goes out (tracker; owner 2026-11-23: "the #94 → #100 reversal
-shows what skipping it costs").
+the corpus before the PR goes out (tracker; owner 2026-11-23).
 
 - The corpus is `~/scratch/run20/NN/` (deals 01–20): `team.yaml` (the deal team's
   inputs), `cim.yaml` (a CIM-only user's), `expected.md` and `findings.md`;

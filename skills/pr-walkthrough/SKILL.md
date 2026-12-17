@@ -65,7 +65,7 @@ brief for owner approval.
 ## Output
 
 Keep each section short; the owner can ask for more. Length scales with the diff
-(owner 2026-11-03, on #384's 2,800 words for 17 lines: "waste of tokens"). Budget: a
+(owner 2026-11-03, on #384's 2,800 words for 17 lines). Budget: a
 docs-only or ≤50-line PR gets ≤400 words in total, one to three lines per section; up
 to ~200 lines, ≤1,200 words; beyond that, as the depth rules below require. Every
 section still appears, and the coverage check still passes. Write each section heading
@@ -73,9 +73,7 @@ as a bold paragraph, `**N. Title**` as below; the coverage check does not find `
 headings.
 
 **The budget is a hard limit, and fuck-ups are never cut to meet it** (owner 2026-12-13,
-after walkthroughs of 2,350 to 3,950 words for 71 to 256 lines: "the prs are becoming
-kind of arcane and hard to understand"; on a 440-word trial: "one screen is probably
-still too short"; "dont hide shit or abstract away important fuckups").
+after walkthroughs of 2,350 to 3,950 words for 71 to 256 lines).
 - Over 200 lines: at most 1,500 words. Cut by dropping what the owner cannot act on:
   contrived cases, reviewer round-by-round history, who-ruled-what, formula lengths,
   proofs that merely repeat each other. Put the detail in the review file and point to it.
@@ -89,8 +87,7 @@ still too short"; "dont hide shit or abstract away important fuckups").
 The walkthrough's first line, above section 1, is the PR's size in **code + skill lines**
 (added / deleted): hand-written product and tool source plus skill files (`SKILL.md`, adapters,
 skill scripts), not tests, fixtures, captured evidence, generated dumps, binaries or docs. It
-is the size that matters (owner 2026-11-12, "code + skill lines being the most important
-metric ... wkthrus should advertise that early"). Example: `Code + skill lines: +340 / -197
+is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 / -197
 (tests +620 / -380; everything else in section 11)`.
 
 1. **In one sentence:** what changes for the person running the pipeline or reading its
@@ -109,8 +106,7 @@ metric ... wkthrus should advertise that early"). Example: `Code + skill lines: 
 4. **How it works in the code:** the places that matter, each as `file:line` plus
    one sentence on what that code does and why it is written that way. Name what each
    changed piece reads (its producer) and what reads it (its consumer).
-   - **Ordered as the data moves, not as a list of methods** (owner 2026-10-29: "a much
-     better format ... sort of matches the data journey idea"). When the PR touches more
+   - **Ordered as the data moves, not as a list of methods** (owner 2026-10-29). When the PR touches more
      than a few names, group them under numbered steps in the order the work happens
      (e.g. "Step 1: read the three versions", "Step 2: give every cell a name", "Step 3:
      decide each cell", "Step 4: write and report"). Each step's title says what happens in
@@ -128,7 +124,7 @@ metric ... wkthrus should advertise that early"). Example: `Code + skill lines: 
     else). If you cannot say why a method changed, find out before posting; an
     unexplained change is a finding, not a gap to paper over.
   - **Depth scales with complexity** (owner 2026-10-29, on a 165-line diff with five
-    parsers explained in one sentence each: "not detailed enough ... Not good"). A
+    parsers explained in one sentence each). A
     function with branching, parsing, a loop over cells or more than ~15 changed lines
     gets its own sub-bullets, not a clause:
     - **Input → output:** what it takes and returns, with one real value each

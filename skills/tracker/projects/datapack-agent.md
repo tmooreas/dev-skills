@@ -59,14 +59,14 @@ owner-approval rules apply. Here:
   (results under `~/dpa-lanes/local_suite/pr<N>-<sha8>/`; owner 2026-10-27: the local suite
   is a gate); COM tests from a C: copy when the PR touches Excel COM code. PRs stay draft
   until the merge; retarget stacked PRs through the API (`gh pr edit` fails on this repo).
-- **Standing approval for run_cut slices** (owner 2026-10-08: "all these run cut ones are basically the same and i think we have the right scheme here so as long as there no scope creep i feel good about them"): a brief for a run_cut slice that follows the approved scheme (typed request validated against the cut's definition; keys as JSON objects of declared fields; layout emits key + cell kind; answers.py / run_cut.py reused; refusals with declared reasons; provisional before CP1) launches without asking. Anything beyond that scheme, or any scope creep, goes back to the owner. Merges still follow the walkthrough rule.
+- **Standing approval for run_cut slices** (owner 2026-10-08): a brief for a run_cut slice that follows the approved scheme (typed request validated against the cut's definition; keys as JSON objects of declared fields; layout emits key + cell kind; answers.py / run_cut.py reused; refusals with declared reasons; provisional before CP1) launches without asking. Anything beyond that scheme, or any scope creep, goes back to the owner. Merges still follow the walkthrough rule.
 - Markdown edits (FEATURE_MAP, SKILL, references, docs) change only the words that must change, in place: never rewrite, reword or reflow a line or paragraph wholesale, so the owner's diff shows just the change (owner 2026-10-22). Every brief carries this rule.
 - Every walkthrough's Code section includes a "data journey": how the data flows from source to output through the changed code, before → after, illustrated with the actual code lines that move it (owner 2026-10-22).
 - Agent context is the orchestrator's job (owner 2026-10-23). Never send a review round or follow-up to a worker whose context is large (> ~150K tokens); long contexts bill as extra usage, not the weekly plan, and on 10-22 they exhausted the monthly spend cap and stalled every lane. Start a fresh agent instead, with a short handoff: worktree path, branch, head, what's done, what's left, the review file. Reviewers likewise: a fresh reviewer per round when the previous one is long.
 - Brief names on the dashboard match the files in `~/dpa-lanes/briefs/`.
 - Reports are named `<eval>-<deal>` (e.g. `compare-rts`, `titan-heldout`) and posted when the run finishes.
 - The workbook compare is the launch gate and scores top-down (owner 2026-11-02, with Matt and Jono): headline numbers first (revenue, gross profit, gross margin %, EBITDA where present, customer count, top-10 customers), then sub-headlines, then detail, drilling down only to explain a gap. Numbers within 1% pass; customer lists score by overlap; a definition difference is recomputed under their definition before it counts as one. Packs built with DPA (Jacuzzi) are not scored.
-- A held-out deal stays held out only until its first cold scored run is recorded (owner 2026-11-04: "things only have to be held out before theyve been run once cold after that theres no pt"). Then its folder is open to every lane, for triage, fixes and compares, and its results count as ordinary. Cases of the deal not yet run cold stay held out until they are.
+- A held-out deal stays held out only until its first cold scored run is recorded (owner 2026-11-04). Then its folder is open to every lane, for triage, fixes and compares, and its results count as ordinary. Cases of the deal not yet run cold stay held out until they are.
 
 ## Speed rules (2026-10-07)
 
@@ -76,7 +76,7 @@ owner-approval rules apply. Here:
   `/mnt/c/CodeProjects/_dpa_scratch/venv312/Scripts/python.exe` for Excel/COM); CI is
   the full-suite gate.
 - A reviewer's non-blocking notes become follow-ups, not another round.
-- Reviews go to `dpa-review` (GPT) again (owner 2026-11-02, "we should have gpt back for reviews now"), on `openai-codex/gpt-6.1-sol` (owner 2026-11-02, "6.1 sol"): a fresh session each round, independent of the implementer. Claude `reviewer` only when dpa-review is unavailable, and say so in the ledger.
+- Reviews go to `dpa-review` (GPT) again (owner 2026-11-02), on `openai-codex/gpt-6.1-sol` (owner 2026-11-02): a fresh session each round, independent of the implementer. Claude `reviewer` only when dpa-review is unavailable, and say so in the ledger.
 - Keep the next briefs approved ahead.
 
 ## Dev checks every implementer result carries
