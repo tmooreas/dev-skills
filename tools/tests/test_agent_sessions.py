@@ -100,11 +100,11 @@ class Boots(Machine):
         self.assertEqual([p.name for p in agent_sessions.earlier(self.state, "now")],
                          ["boot-old.json", "boot-last.json"])
 
-    def test_each_tab_runs_open_with_the_session_key(self):
-        argv = agent_sessions.tabs([Claude("abc", "/repo"), Omp("/s/-repo/2026_one.jsonl", "/repo")], "Ubuntu", "/bin/as")
-        self.assertEqual(argv, ["wt.exe", "-w", "0",
-                                "new-tab", "wsl.exe", "-d", "Ubuntu", "-e", "/bin/as", "open", "abc", ";",
-                                "new-tab", "wsl.exe", "-d", "Ubuntu", "-e", "/bin/as", "open", "2026_one"])
+    def test_each_window_runs_open_with_the_session_key(self):
+        sessions = [Claude("abc", "/repo"), Omp("/s/-repo/2026_one.jsonl", "/repo")]
+        self.assertEqual(agent_sessions.windows(sessions, "Ubuntu", "/bin/as"), [
+            ["cmd.exe", "/c", "start", "wsl.exe", "-d", "Ubuntu", "-e", "/bin/as", "open", "abc"],
+            ["cmd.exe", "/c", "start", "wsl.exe", "-d", "Ubuntu", "-e", "/bin/as", "open", "2026_one"]])
 
     def test_each_runtime_resumes_its_own_way(self):
         self.assertEqual(agent_sessions.command(Claude("abc", "/repo")), ["claude", "--resume", "abc"])

@@ -105,7 +105,7 @@ and reads or stores nothing else; `--idle-after SECONDS` moves the line from the
 
 `bin/agent-sessions` reopens the agent sessions that were open when the machine went down. `record` writes the
 interactive Claude Code and omp sessions open now to this boot's file under `~/.local/state/agent-sessions/`.
-`restore` opens one Windows Terminal tab per session in the newest file from an earlier boot, in the session's folder,
+`restore` opens one WSL window per session in the newest file from an earlier boot, in the session's folder,
 running `claude --resume <id>` or `omp --restore <file>`; it skips a session that is open again, and
 `restore --dry-run` prints the command and changes nothing. `install` enables a systemd user timer that runs
 `record` every minute and writes `agent-sessions.cmd` to the Windows Startup folder, which runs `restore` at logon.
