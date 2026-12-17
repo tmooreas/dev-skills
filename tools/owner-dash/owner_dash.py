@@ -848,27 +848,27 @@ def live(project, base, have=()):
             f'hx-trigger="every 10s {shown}, visibilitychange{shown} from:document">{body}</div>')
 
 
-# Two palettes, one set of names. Light is Solarized's paper with darker ink; dark is Tokyo Night. The page follows
-# the system setting until the reader picks one with the button in the top bar (kept in localStorage).
-DARK = ("--bg:#1a1b26;--bar:#16161e;--zone:#1f2335;--card:#24283b;--line:#2f3549;--ink:#c0caf5;--soft:#9aa5ce;"
-        "--dim:#737aa2;--link:#7aa2f7;--ok:#9ece6a;--bad:#f7768e;--warn:#e0af68;--tag:#ff9e64;--tagink:#1a1b26;"
-        "--add:#1c3329;--del:#3a2230;--mod:#33301f;--ins:#2f5a3a;--cut:#6b2a3a;--cutink:#ffc9d2;--hunk:#1f2335;"
-        "--flash:#3d3a23;--mark:#e0af68;--markink:#1a1b26;--shadow:#0008;"
-        "--k:#bb9af7;--s:#9ece6a;--c:#737aa2;--f:#7aa2f7;--b:#7dcfff;--n:#ff9e64")
+# Two palettes, one set of names. Dark (Tokyo Night) is the default; light is Solarized's paper with darker ink, used
+# when the reader picks it with the button in the top bar (kept in localStorage).
+LIGHT = ("--bg:#fdf6e3;--bar:#f5eed9;--zone:#f7f0dc;--card:#eee8d5;--line:#ddd5bd;--ink:#22343c;--soft:#52666e;"
+         "--dim:#7b8b8f;--link:#1b6aa8;--ok:#4f7300;--bad:#c2302d;--warn:#8f6a00;--tag:#cb4b16;--tagink:#fff;"
+         "--add:#e4efd0;--del:#f8ddd6;--mod:#f6ecc4;--ins:#bfe0a3;--cut:#f3b3a8;--cutink:#7a1512;--hunk:#eee8d5;"
+         "--flash:#f8e9a8;--mark:#f2d36b;--markink:#22343c;--shadow:#0002;--hover:#f1e9d2;"
+         "--k:#6c5fc7;--s:#b0541f;--c:#7b8b8f;--f:#1b6aa8;--b:#1f7f78;--n:#a13c7d")
 STYLE = """<meta name=viewport content="width=device-width,initial-scale=1"><script>
 try{var t=localStorage.getItem("owner-dash-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
 </script><style>
-:root{color-scheme:light dark;--bg:#fdf6e3;--bar:#f5eed9;--zone:#f7f0dc;--card:#eee8d5;--line:#ddd5bd;--ink:#22343c;
---soft:#52666e;--dim:#7b8b8f;--link:#1b6aa8;--ok:#4f7300;--bad:#c2302d;--warn:#8f6a00;--tag:#cb4b16;--tagink:#fff;
---add:#e4efd0;--del:#f8ddd6;--mod:#f6ecc4;--ins:#bfe0a3;--cut:#f3b3a8;--cutink:#7a1512;--hunk:#eee8d5;
---flash:#f8e9a8;--mark:#f2d36b;--markink:#22343c;--shadow:#0002;
---k:#6c5fc7;--s:#b0541f;--c:#7b8b8f;--f:#1b6aa8;--b:#1f7f78;--n:#a13c7d;
+:root{color-scheme:dark;--bg:#1a1b26;--bar:#16161e;--zone:#1f2335;--card:#24283b;--line:#2f3549;--ink:#c0caf5;
+--soft:#9aa5ce;--dim:#737aa2;--link:#7aa2f7;--ok:#9ece6a;--bad:#f7768e;--warn:#e0af68;--tag:#ff9e64;--tagink:#1a1b26;
+--add:#1c3329;--del:#3a2230;--mod:#33301f;--ins:#2f5a3a;--cut:#6b2a3a;--cutink:#ffc9d2;--hunk:#1f2335;
+--flash:#3d3a23;--mark:#e0af68;--markink:#1a1b26;--shadow:#0008;--hover:#1d2030;
+--k:#bb9af7;--s:#9ece6a;--c:#737aa2;--f:#7aa2f7;--b:#7dcfff;--n:#ff9e64;
+--pad:clamp(16px,7vw,128px);
 --mono:ui-monospace,"Cascadia Code","JetBrains Mono","SF Mono",Menlo,Consolas,monospace}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){/*DARK*/}}
-:root[data-theme=dark]{color-scheme:dark;/*DARK*/}:root[data-theme=light]{color-scheme:light}
+:root[data-theme=light]{color-scheme:light;/*LIGHT*/}
 html{scroll-padding-top:6rem}
-body{font:clamp(15px,.55vw + 9px,17px)/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:1400px;
-margin:0 auto;padding:0 clamp(12px,3vw,40px) 64px;color:var(--ink);background:var(--bg)}
+body{font:clamp(15px,.55vw + 9px,17px)/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:1500px;
+margin:0 auto;padding:0 var(--pad) 64px;color:var(--ink);background:var(--bg)}
 h1,h2,h3,h4{line-height:1.25;margin:1.6em 0 .5em}h1{font-size:1.5em}h2{font-size:1.25em;padding-bottom:.25em;
 border-bottom:1px solid var(--line)}h3{font-size:1.08em}h4{font-size:1em;color:var(--soft)}
 p,li{max-width:100ch}li:has(details,pre,table,.diff){max-width:none}hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
@@ -877,14 +877,18 @@ a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:2px}a:ho
 img{max-width:100%;height:auto}
 table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid var(--line);padding:5px 10px;vertical-align:top}
 th{background:var(--card);text-align:left;font-size:.9em;color:var(--soft)}
-tr[data-pr]:hover>td{background:var(--zone)}
+tr:not(.wt):hover>td{background:var(--hover)}
+li{border-radius:4px;transition:background .15s}li:hover:not(:has(li:hover)){background:var(--hover);box-shadow:-8px 0 var(--hover)}
+pre,.diff,form.ap,details.dx[open]{transition:border-color .15s}
+pre:hover,.diff:hover,form.ap:hover{border-color:var(--dim)}form.ap:hover{border-left-color:var(--link)}details.dx[open]:hover{border-left-color:var(--link)}
+tr.wt>td:hover{box-shadow:inset 2px 0 var(--line)}
 pre,code,.ix,.df{font-family:var(--mono)}
 pre{background:var(--zone);border:1px solid var(--line);border-radius:4px;padding:10px 12px;overflow-x:auto;font-size:.87em;
 line-height:1.5}
 code{background:var(--card);border-radius:3px;padding:.05em .3em;font-size:.88em;overflow-wrap:anywhere}pre code{background:none;
 padding:0;font-size:1em}
 header.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;
-margin:0 calc(-1*clamp(12px,3vw,40px)) 20px;padding:8px clamp(12px,3vw,40px);background:var(--bar);
+margin:0 calc(-1*var(--pad)) 20px;padding:8px var(--pad);background:var(--bar);
 border-bottom:1px solid var(--line)}
 header.top nav{display:flex;flex-wrap:wrap;gap:2px}
 header.top a{padding:3px 10px;border-radius:4px;text-decoration:none;color:var(--soft);font-weight:600}
@@ -930,7 +934,7 @@ tr[data-pr]>td,tr.wt summary{transition:background 1s}tr.fresh>td,summary.fresh{
 .tag{margin-left:8px;padding:0 7px;border-radius:8px;background:var(--tag);color:var(--tagink);font-size:.72em;font-weight:700}
 @media(max-width:700px){td,th{padding:4px 6px}#theme{margin-left:0}}
 @media print{header.top,#foldfix,#folddiff,button.fold{display:none}}
-</style>""".replace("/*DARK*/", DARK)
+</style>""".replace("/*LIGHT*/", LIGHT)
 
 SCRIPT = """<button id=foldfix></button><button id=folddiff></button><script>
 // Sections the user opened or closed are remembered per page, against how the page first draws them (code diffs
@@ -1154,9 +1158,8 @@ for (const nav of document.querySelectorAll("header.top nav")) {
   here?.classList.add("here");
 }
 document.getElementById("theme").onclick = () => {
-  const root = document.documentElement, dark = root.dataset.theme
-    ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
   try { localStorage.setItem("owner-dash-theme", root.dataset.theme) } catch (e) {}
 };
 </script>"""
