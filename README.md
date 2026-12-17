@@ -101,6 +101,11 @@ Windows for the time since the last keyboard or mouse input (`GetLastInputInfo`,
 and reads or stores nothing else; `--idle-after SECONDS` moves the line from the default 900 (15 minutes). The tracker skill
 ("Owner approvals") says what an orchestrator does with each state. Tests: `python3 tools/tests/test_owner_presence.py`.
 
+## Check
+
+`bin/check` runs every test file in the repository and the tracker's mutation harness. It prints one line per step
+and exits 0 only when all pass. Agents run it before a merge; nothing runs it automatically.
+
 ## Tracker collector and local verification
 
 The bundled stdlib Python collector is read-only toward GitHub and watched source:
