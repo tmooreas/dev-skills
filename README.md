@@ -89,6 +89,10 @@ wakes: an approval waiting over 3 minutes while that session has no heartbeat re
 acked, and shows the owner a Windows toast; with no known session, the toast alone says to start one.
 `owner-dash ack pr|brief <N|name>` clears an inbox approval once acted on.
 
+`owner-dash notice "<line>"` leaves one line for the session of every project (`--to <project>` for one): `turn` prints
+it until that session runs `owner-dash ack notice <id>`. It is for telling running sessions that a skill or tool changed
+under them. A notice is kept apart from the approvals inbox, so it never wakes or resumes a session.
+
 ## Owner presence
 
 `bin/owner-presence` prints whether the owner is at the keyboard, as one line of JSON: `{"state": "active",
