@@ -108,7 +108,8 @@ interactive Claude Code and omp sessions open now to this boot's file under `~/.
 `restore` opens one WSL window per session in the newest file from an earlier boot, in the session's folder,
 running `claude --resume <id>` or `omp --restore <file>`; it skips a session that is open again, and
 `restore --dry-run` prints the command and changes nothing. `install` enables a systemd user timer that runs
-`record` every minute and writes `agent-sessions.cmd` to the Windows Startup folder, which runs `restore` at logon.
+`record` every minute and writes `agent-sessions.cmd` to the Windows Startup folder, which runs `restore` at logon, up to five times until it
+succeeds, and appends what each attempt printed to `%LOCALAPPDATA%\agent-sessions-restore.log`.
 Both are lasting changes to the machine, so the owner says yes before `install` runs (guardrails). To remove them:
 `systemctl --user disable --now agent-sessions-record.timer` and delete the Startup file.
 
