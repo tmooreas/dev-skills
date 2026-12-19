@@ -45,7 +45,20 @@ AccuracySec=1s
 [Install]
 WantedBy=timers.target
 """
-STARTUP = '@echo off\r\nstart "" /min wsl.exe -d {distro} -e {me} restore\r\n'
+# Runs minimized at logon. Everything wsl.exe and restore print goes to the log; a failed attempt is tried again while the
+# distribution is still up, five times in all.
+STARTUP = "\r\n".join([
+    "@echo off",
+    'if not "%~1"=="run" (start "" /min "%~f0" run & exit /b)',
+    'set "log=%LOCALAPPDATA%\\agent-sessions-restore.log"',
+    'echo ---- %date% %time% >> "%log%"',
+    "for /l %%i in (1,1,5) do (",
+    '  echo attempt %%i >> "%log%"',
+    '  wsl.exe -d {distro} -e {me} restore >> "%log%" 2>&1 && exit',
+    "  timeout /t 3 /nobreak > nul",
+    ")",
+    "exit",
+    ""])
 
 
 @dataclass(frozen=True)
