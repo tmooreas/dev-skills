@@ -234,6 +234,22 @@ box that crashed out of memory on 2026-10-08).
   loads this skill. An implementer or mechanical worker loads no skills: its brief carries
   its checks and stop rules and names `../review-pr/red-flags.md` to read. A reviewer loads
   review-pr only.
+- **Every implementer brief carries the reuse step** (owner 2026-12-21), word for word,
+  with the inventory command filled in: the project's own tool when its adapter names
+  one, else this repository's `bin/inventory` by its full path (any Python repository).
+
+  > **Reuse first.** Before you write a new function, class, constant, list or writer,
+  > look for one that already does it. Run `<inventory command> --grep <word>` once for
+  > each thing the change needs (what it reads or does), over the whole repository, and
+  > `git grep` for the data it reads or writes (field, column, setting and table names):
+  > a copy under another name reads the same data. Change the existing owner; add a new
+  > one only when there is none. In the PR body, under **Reuse**, list each new name with
+  > the commands you ran, the hits (`path:line`) and "reused" or "distinct because". A
+  > new name with no Reuse line is unfinished.
+
+  Every reviewer brief says to check that list with the reviewer's own search words
+  (review-pr section 1). A project that has no inventory tool of its own is no reason
+  to skip either.
 - Use ranges, filtered inventories and bounded output. Logs/diffs/reports stay in
   artifacts; workers read the relevant subset. No giant transcript/JSON bundle in
   a prompt and no private reasoning, encrypted provider data, credentials or

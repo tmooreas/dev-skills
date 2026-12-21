@@ -125,7 +125,8 @@ line-count threshold. Record process exceptions rather than inventing them.
 ## 1. Ownership, architecture and reader burden
 
 Before proposing new helpers, inventory capabilities across the whole production
-tree. Use the project's inventory tool when present, then semantic searches for
+tree. Use the project's inventory tool, or this repository's `bin/inventory` when the
+project has none (any Python repository), then semantic searches for
 different names, aliases/re-exports and live call sites. Symbol definitions and
 references use available language-server tools; text search alone is not code
 intelligence when an LSP is available.

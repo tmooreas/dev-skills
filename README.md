@@ -119,6 +119,16 @@ Code session is read from Claude Code's own per-process record (`~/.claude/sessi
 documented format: a record the tool cannot read is named on stderr and left out.
 Tests: `python3 tools/tests/test_agent_sessions.py`.
 
+## Inventory
+
+`bin/inventory` lists every function, class and constant a Python repository already has, with file and line, so an
+agent can look for an existing owner before writing a new one. Run it from inside any repository:
+`--grep <word>` keeps entries whose name or first docstring line contains the word, `--repeats` lists top-level names
+defined in more than one file, and paths narrow it to folders or files. It reads the files git tracks or would
+track and parses them with `ast`; nothing is imported. The tracker skill ("Context discipline") holds the reuse step
+every implementer brief carries, and review-pr section 1 the reviewer's side. A project with its own inventory
+command keeps using it. Tests: `python3 tools/tests/test_inventory.py`.
+
 ## Check
 
 `bin/check` runs every test file in the repository and the tracker's mutation harness. It prints one line per step

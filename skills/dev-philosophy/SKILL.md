@@ -58,7 +58,8 @@ before writing anything, by what it does and the data it touches, not by its nam
 (2026-10-12, 2026-11-05). Change the owner; never add a second rule beside it. This
 applies to these skills too: one statement of a rule, and pointers to it.
 
-Enforced by: review-pr section 1; red flags "Duplicate owner".
+Enforced by: review-pr section 1; red flags "Duplicate owner"; tracker "Context discipline" (the reuse
+step every implementer brief carries); `bin/inventory`, which lists what a repository already has.
 
 ## 5. Extreme simplicity
 
