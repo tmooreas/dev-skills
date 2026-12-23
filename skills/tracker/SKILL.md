@@ -102,9 +102,10 @@ text when the runtime supports messages. Do not export unrelated/private payload
 
 - One implementer and one independent reviewer per task/PR. An existing signed
   author supplies the implementer role for unchanged PRs: no paid no-op author.
-  Keep the same reviewer across rounds. A separately requested additional review
+  Keep the same reviewer model across rounds, in a fresh session each round that is given
+  the earlier findings (owner 2026-12-23). A separately requested additional review
   is explicit, not an automatic extra model call. Independent means not the
-  implementer, including when both use the same provider/model.
+  implementer and not the implementer's model family (owner 2026-12-23).
 - **Route by kind of work** (owner 2026-10-23, 2026-11-09). The project adapter names one model per role:
   - **mechanical executor**, a cheaper model (e.g. Sonnet): work with a fixed spec and
     no design choice: syncs and merges from main, rebases with a stated conflict rule,

@@ -8,8 +8,8 @@ generic skill only with the owner's say-so.
 
 - The orchestrator does small mechanical work (merges after gates, pushes, short
   checks) itself instead of launching a worker. Reviews after a fix are scoped deltas,
-  never a full re-review. Resume an existing session rather than start a fresh one
-  when the context is still relevant.
+  never a full re-review. Resume an implementer's session rather than start a fresh
+  one when the context is still relevant; a review round is always a fresh session.
 - **Ledger plus aggressive compaction** (owner 2026-10-09): `~/dpa-lanes/LEDGER.md` is the
   durable source of truth for decisions, PR heads/states, branches, queue and next steps.
   Update it at every event (launch, verdict, head change, merge, owner decision); compact
@@ -62,7 +62,7 @@ owner-approval rules apply. Here:
 - **Standing approval for run_cut slices** (owner 2026-10-08): a brief for a run_cut slice that follows the approved scheme (typed request validated against the cut's definition; keys as JSON objects of declared fields; layout emits key + cell kind; answers.py / run_cut.py reused; refusals with declared reasons; provisional before CP1) launches without asking. Anything beyond that scheme, or any scope creep, goes back to the owner. Merges still follow the walkthrough rule.
 - Markdown edits (FEATURE_MAP, SKILL, references, docs) change only the words that must change, in place: never rewrite, reword or reflow a line or paragraph wholesale, so the owner's diff shows just the change (owner 2026-10-22). Every brief carries this rule.
 - Every walkthrough's Code section includes a "data journey": how the data flows from source to output through the changed code, before → after, illustrated with the actual code lines that move it (owner 2026-10-22).
-- Agent context is the orchestrator's job (owner 2026-10-23). Never send a review round or follow-up to a worker whose context is large (> ~150K tokens); long contexts bill as extra usage, not the weekly plan, and on 10-22 they exhausted the monthly spend cap and stalled every lane. Start a fresh agent instead, with a short handoff: worktree path, branch, head, what's done, what's left, the review file. Reviewers likewise: a fresh reviewer per round when the previous one is long.
+- Agent context is the orchestrator's job (owner 2026-10-23). Never send a review round or follow-up to a worker whose context is large (> ~150K tokens); long contexts bill as extra usage, not the weekly plan, and on 10-22 they exhausted the monthly spend cap and stalled every lane. Start a fresh agent instead, with a short handoff: worktree path, branch, head, what's done, what's left, the review file. Reviewers start fresh every round.
 - Brief names on the dashboard match the files in `~/dpa-lanes/briefs/`.
 - Reports are named `<eval>-<deal>` (e.g. `compare-rts`, `titan-heldout`) and posted when the run finishes.
 - The workbook compare is the launch gate and scores top-down (owner 2026-11-02, with Matt and Jono): headline numbers first (revenue, gross profit, gross margin %, EBITDA where present, customer count, top-10 customers), then sub-headlines, then detail, drilling down only to explain a gap. Numbers within 1% pass; customer lists score by overlap; a definition difference is recomputed under their definition before it counts as one. Packs built with DPA (Jacuzzi) are not scored.
@@ -73,8 +73,8 @@ owner-approval rules apply. Here:
 - Self-review against review-pr's red flags before review; the result file lists each
   check.
 - Focused tests locally (Linux venv; Windows venv
-  `/mnt/c/CodeProjects/_dpa_scratch/venv312/Scripts/python.exe` for Excel/COM); CI is
-  the full-suite gate.
+  `/mnt/c/CodeProjects/_dpa_scratch/venv312/Scripts/python.exe` for Excel/COM); the
+  local full suite and CI must both pass before a merge (owner 2026-12-23).
 - A reviewer's non-blocking notes become follow-ups, not another round.
 - Reviews go to `dpa-review` (GPT) again (owner 2026-11-02), on `openai-codex/gpt-6.1-sol` (owner 2026-11-02): a fresh session each round, independent of the implementer. Claude `reviewer` only when dpa-review is unavailable, and say so in the ledger.
 - Keep the next briefs approved ahead.
