@@ -132,9 +132,10 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
     else). If you cannot say why a method changed, find out before posting; an
     unexplained change is a finding, not a gap to paper over.
   - **Depth scales with complexity** (owner 2026-10-29, on a 165-line diff with five
-    parsers explained in one sentence each). A
-    function with branching, parsing, a loop over cells or more than ~15 changed lines
-    gets its own sub-bullets, not a clause:
+    parsers explained in one sentence each). Every change is explained, but the full
+    breakdown is for code that makes a decision (owner 2026-12-23): it branches on data,
+    parses, chooses, refuses or calculates a figure. That code gets its own sub-bullets,
+    not a clause; other code, however long, gets a sentence or two:
     - **Input → output:** what it takes and returns, with one real value each
       (`_pairs` takes `"=SUM(B3:B5)"` and gives …).
     - **The rule:** each branch or case in plain words, in the order the code checks
@@ -273,8 +274,8 @@ one naming the block's own function, then the one also naming its file, then sec
 in the bullet that explains it, and name the file for blocks a bullet covers only by
 usage (imports, call-site swaps). It exits non-zero and lists what is missing; fix
 the text and post again until it passes, then send it in chat.
-In the same turn, post or refresh the project's matrix following pr-matrix's posted-walkthrough
-row rule, so the walkthrough and its approval controls appear on the project home page.
+In the same turn, post or refresh the project's matrix. The walkthrough and its approval
+controls appear on the project home page once the PR is ready for the table (pr-matrix).
 `owner-dash … check N` refetches the diff at the current head and re-runs the checks.
 When the owner asks for a walkthrough you already wrote and the head has not moved,
 run `owner-dash … show walkthrough N` and paste its text rather than writing it again.

@@ -103,9 +103,9 @@ Read-only toward the repository. Approvals and merges go through the tracker's m
 After sending, post the same text with
 `<repo>/bin/owner-dash --project <repository-name> put matrix -`; the owner reads it at
 `http://localhost:8765`. Repost it whenever a PR becomes ready for approval, is approved,
-merges or goes on hold, in the same turn as the chat update (owner 2026-10-29). Every PR with a posted walkthrough sits in a table row, even while it
-finishes checks, with its status in the row: the dash attaches walkthroughs to table rows
-only (owner 2026-10-29).
+merges or goes on hold, in the same turn as the chat update (owner 2026-10-29). A PR with a posted walkthrough that is not ready
+yet stays in "Not in the matrix" until it is (owner 2026-12-23); the dash attaches walkthroughs
+to table rows only, so its walkthrough shows there once it is ready.
 `bin/dash_matrix.py` edits a posted matrix in place: `put` renumbers the rows, refuses a
 score-order break (rows whose text says `at the bottom (your call)` sit last by the owner's
 choice), and reposts; `relook N SECTION0_FILE BASE` prepends a section 0 to a posted

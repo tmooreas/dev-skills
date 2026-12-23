@@ -69,7 +69,8 @@ or approval controls when the environment requires enforcement. Read-only git
 authorized fetch (updates remote refs) from source/index writes; never abbreviate
 this to "no git". Do not pass `--no-lsp` merely to avoid required code intelligence.
 
-Use `--resume=<saved-session-path>` only for a scoped authorized delta check, not
+A review round starts a fresh session (tracker, "Pairing, bounds and async execution").
+Use `--resume=<saved-session-path>` only for other scoped, authorized follow-up work, not
 automatic recovery of an exhausted full review. Preserve session IDs and reports.
 Model names are configurable; `openai-codex/gpt-6.1-sol` was the review model in
 the 2026-10-05 session, not a permanent provider constraint. Example flags were

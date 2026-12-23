@@ -72,7 +72,8 @@ follow-up, never a blocker or "serious".
 
 Price rigor by blast radius. Runtime/customer changes get the applicable passes
 below. Docs-only changes get context and content/link verification, not a full
-adversarial pipeline audit. Keep one independent reviewer across rounds; default
+adversarial pipeline audit. Keep the same reviewer model across rounds, in a
+fresh session each round that is given the earlier findings (owner 2026-12-23); default
 two rounds (initial review plus scoped fix verification), subject to explicit
 project/task bounds. If the approach still violates the invariant, stop patching
 and return the full invariant/finding list; never automatically spin more rounds.
