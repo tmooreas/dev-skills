@@ -42,7 +42,8 @@ Before anything else, check the skill and find the adapter:
 3. Read the code around each changed hunk: the callers, what produces each input the
    change consumes, what consumes each output it produces.
 4. Read the latest independent review verdict for this head, and the orchestrator's own
-   smoke output if there is one. Note which head each covers.
+   smoke output if there is one. Note which head each covers. Carry the verdict's design
+   choices and net-value call into section 2a.
 5. Run the antipattern check below while preparing, not after writing. When a finding
    rests on behaviour, reproduce it with a throwaway script that starts nothing outside
    your sandbox. The finding then carries an observed output, not a reading of the code.
@@ -95,6 +96,13 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
 2. **Why we need it:** the problem in the owner's terms, with the concrete incident (the
    input, the number, the review finding, the owner's quote and its date). Say what
    happens today without it.
+2a. **Design choices** (owner 2026-12-23): what the owner can push back on before reading
+    the code. For each decision that could reasonably have gone another way: what the PR
+    decided, the main alternative and what it would cost, what the reviewer thought, and
+    the question you would want the owner's view on, if any. Then the reviewer's net-value
+    call in one line. Say where you disagree with the reviewer. If the verdict has no
+    design choices, work them out yourself and say the reviewer gave none. "None" needs a
+    reason.
 3. **What it does, step by step:** the flow in plain words, then an **ASCII diagram**.
    It is always present, even for a one-liner (then it is two boxes). Use plain ASCII
    only (`+--+`, `|`, `-->`, `v`), no mermaid and no Unicode box characters, and keep it
