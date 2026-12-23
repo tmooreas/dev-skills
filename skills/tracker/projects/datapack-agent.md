@@ -76,7 +76,7 @@ owner-approval rules apply. Here:
   `/mnt/c/CodeProjects/_dpa_scratch/venv312/Scripts/python.exe` for Excel/COM); the
   local full suite and CI must both pass before a merge (owner 2026-12-23).
 - A reviewer's non-blocking notes become follow-ups, not another round.
-- Reviews go to `dpa-review` (GPT) again (owner 2026-11-02), on `openai-codex/gpt-6.1-sol` (owner 2026-11-02): a fresh session each round, independent of the implementer. Claude `reviewer` only when dpa-review is unavailable, and say so in the ledger.
+- Reviews go to `dpa-review` (GPT) again (owner 2026-11-02), on `openai-codex/gpt-6.1-sol` (owner 2026-11-02): a fresh session each round, independent of the implementer. When dpa-review is unavailable the PR waits for it; Claude does not review in its place (owner 2026-12-23).
 - Keep the next briefs approved ahead.
 
 ## Dev checks every implementer result carries
