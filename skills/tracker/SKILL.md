@@ -20,8 +20,6 @@ model, messaging tool or CLI. Runtime mechanics live in
 Project instructions own product contracts, review standards and production
 safety. Follow higher-priority instructions and the owner's latest explicit
 scope, priorities and deferrals; report conflicts, never silently override them.
-Do not maintain competing copies of this policy in launch prompts: reference
-this skill and supply only the task-specific contract and runtime permissions.
 
 **Default: observe, do not mutate.** A status/sweep request permits fact gathering,
 read-only Git/GitHub inspection, authorized fetches, and local tracker records.
@@ -53,8 +51,7 @@ A skill invocation is not approval of any PR or a production action.
    owner sees it on the matrix page as "Your decisions" and "In progress" (pr-matrix).
 2. Read the project's definition of done and plan of record when applicable.
    Dated measurements are history, not current review or deployment authority.
-   A stage-only PR is not a finished customer feature; manual review rules are
-   not automated QA.
+   A stage-only PR is not a finished customer feature.
 3. Resolve shared prerequisites inline. Delegate only genuine independent work,
    not top-level planning, simple cleanup or already-known direct questions.
 4. Functional/customer correctness, feature completeness and definition of done
@@ -85,9 +82,8 @@ Maintain one local per-repository/task ledger with:
 - deferred items, handoffs, delivery/acceptance/refusal, actual usage when reported.
 
 Refresh the ledger on launch, completion, head change, handoff and before delivery.
-A stale ledger is not evidence of active work or concurrency. Store UNKNOWN,
-NOT_REVIEWED, BLOCKED, PASS and USER_DEFERRED distinctly; a successful process exit
-is not a PASS. Report every named PR even when no run was launched.
+Store UNKNOWN, NOT_REVIEWED, BLOCKED, PASS and USER_DEFERRED distinctly; a successful
+process exit is not a PASS. Report every named PR even when no run was launched.
 
 The existing `scripts/tracker.py` gathers structured facts, not verdict meanings.
 Its CLI and Claude-specific storage/session limits are documented in the adapter.
@@ -95,8 +91,7 @@ Read actual review text before recording it; an author fix note or simulation
 saying "pass" is not an independent verdict. `UNCLEAR` in the legacy script is
 not PASS; its inability to store a local verdict does not make that verdict absent.
 For non-comment reviews retain the signed/identified report and compare its head
-with live metadata. Read verdict-bearing message payloads as well as assistant
-text when the runtime supports messages. Do not export unrelated/private payloads.
+with live metadata. Do not export unrelated/private payloads.
 
 ## Pairing, bounds and async execution
 
@@ -123,7 +118,6 @@ text when the runtime supports messages. Do not export unrelated/private payload
   independent final-head review.
 - Reuse existing sessions when useful, not indefinitely growing history. Start a
   bounded CLI job when no suitable live session exists and dispatch is authorized.
-  Do not invent a message address or claim a handoff was accepted without evidence.
 - Default maximum **two simultaneous model jobs**, including implementers,
   reviewers, meta-auditors and mechanical executors. Tool-only/CI watchers do not
   count. No worker starts nested agents or model calls. Change bounds only with
@@ -131,7 +125,6 @@ text when the runtime supports messages. Do not export unrelated/private payload
   headroom ("Shared machine").
 - Define role, input/read set, allowed writes, exact checkout/head, observable
   acceptance, wall-time limit, output path and stop behavior before launch.
-  Model budget flags are request-stop thresholds, not exact billing ceilings.
   Pair runtime time limits with an outer process timeout where available.
 - Every CLI worker brief says: never end your turn while any job of yours is
   still running; if the tool backgrounds a command, call wait until it completes.
@@ -258,21 +251,14 @@ box that crashed out of memory on 2026-10-08).
   > works with the project and has no known serious vulnerability. If you can't, say why in
   > the PR. Pin it in the project's lockfile and run the tests. If you notice an existing
   > dependency is vulnerable, report it as its own PR.
-- Use ranges, filtered inventories and bounded output. Logs/diffs/reports stay in
-  artifacts; workers read the relevant subset. No giant transcript/JSON bundle in
-  a prompt and no private reasoning, encrypted provider data, credentials or
+- No giant transcript/JSON bundle in a prompt and no private reasoning, encrypted provider data, credentials or
   unrelated tool output in audit exports.
-- Account for automatic rules, skills, hooks, plugins and resumed history. A small
-  user prompt does not prove a small model context. Inspect actual input,
-  cache-creation/cache-read and output counts when the CLI reports them; record
-  missing metrics as unavailable. Cached reads are not free. Prefer the least
-  ambient context compatible with working authentication and required safety rules.
+- Prefer the least ambient context compatible with working authentication and required safety rules.
 - No credential/config changes or broken isolated-mode fallback disguised as
   optimization. Avoid environment setup, installs, full suites and paid provider
   calls unless required and authorized. Use the existing interpreter/dependencies.
 - Do not repeat sound completed tests/sweeps just to rebuild a report. Read and
   retain their executable method/results, exact revisions and population limits.
-  Do not sum cumulative resume costs twice; CLI-reported cost is not invoice spend.
 
 ## Review and definition-of-done gates
 
@@ -281,15 +267,6 @@ Before planning new code, run review-pr section 1's inventory of existing owners
 
 Require observable behavior: reproduce the reported defect before a fix; execute
 the changed consumer path after it, then read the actual CLI/UI/artifact output.
-Focused tests alone do not prove a customer feature. Preserve product-required
-main comparison, boundary/near-miss probes, mutations and historical proof.
-For refactors, establish required delivered-byte/behavior equivalence.
-
-A reused historical sweep needs a sound executable method and results for both
-versions and the actual selection/population. Identical failures are not proof of
-correctness. State exclusions and missing methods. Check units, period/as-of
-identity, source/provenance and downstream use, not just numerical equality.
-A synthetic boundary scenario must be labeled as such, not a real future event.
 
 - PASS requires all named acceptance and required QA, independently reviewed at
   the exact current head. Read the final verdict, signer, time and head.
@@ -307,16 +284,10 @@ A synthetic boundary scenario must be labeled as such, not a real future event.
   2026-12-09). The brief says up front which probes are outside that reviewer's scope and
   which other reviewer runs them at the same head; the adapter records the split. Never
   reword a refused brief to get it through. The round is complete when both parts report.
-- BLOCKED names an observed defect or hard gate with evidence and an actionable
-  owner handoff. Missing mandatory proof without an observed defect is
-  NOT_REVIEWED, not a fabricated failure or PASS. Explicitly deferred work has
-  its own status, not a failed review.
 - On publication, compare reviewed head with live PR head and check required CI
-  against that SHA. Success on an older head does not count; SKIPPED is not success.
+  against that SHA. SKIPPED is not success.
   A head change invalidates the current-head claim until independently checked.
-  Mechanical docs/baseline integration gets a scoped final-head check, not an
-  unreviewed exemption or repeated whole audit. Runtime conflict resolution needs
-  substantive re-review. Never apply labels or narrow tests merely to suppress CI.
+  Never apply labels or narrow tests merely to suppress CI.
 - **Which findings become fixes** (owner 2026-11-02, DPA): before a finding becomes a fix, try its trigger on real data
   and ordinary workflows and class it SEEN, LIKELY or CONTRIVED (review-pr). SEEN and
   LIKELY are fixed. CONTRIVED goes on the backlog, unless it sits in code the PR itself
@@ -327,9 +298,8 @@ A synthetic boundary scenario must be labeled as such, not a real future event.
 ## Handoffs and mechanical git
 
 Use the runtime's supported transport: a verified live message address, a scoped
-CLI continuation/job, or a saved handoff packet. `SendMessage` is one adapter, not
-a requirement. Include recipient identity, task/PR purpose, exact head/base,
-verdict and evidence, one requested action, permissions and stop conditions.
+CLI continuation/job, or a saved handoff packet. Include
+recipient identity, task/PR purpose, exact head/base, verdict and evidence, one requested action, permissions and stop conditions.
 Record sent versus accepted/held/refused; a file or PR comment is a handoff record,
 not proof that a live worker is fixing it. Report "no fix running" when true.
 
@@ -345,13 +315,10 @@ first design to the independent reviewer together with the wrong-answers list: e
 design already tried on this problem and the concrete case that broke it. The reviewer
 tests the new design against each entry, by id, as well as its usual checks, and the
 owner sees the design only after that verdict. The list is a file in the project's
-repository, next to its open items, added to when a design is rejected; a new session
-does not inherit the old one's memory, and a list carried across by hand in chat reaches
-whoever the owner happened to paste it to and nobody else.
+repository, next to its open items, added to when a design is rejected.
 
-Use a cheaper **mechanical executor** only for a predetermined, explicitly
-permitted task with a fixed spec (see "Route by kind of work"). It is not a
-reviewer or substitute implementer. Normally
+The **mechanical executor** (see "Route by kind of work") takes only explicitly
+permitted tasks. It is not a reviewer or substitute implementer. Normally
 the author merges; the owner may explicitly delegate mechanical execution.
 Run that executor asynchronously, bounded and isolated; a single serial batch
 avoids a third persistent per-PR session. Supply an exact PR/head allowlist,
@@ -363,7 +330,7 @@ return evidence to the owner/reviewer. No conflict decisions beyond the stated r
 code edits beyond the spec,
 force pushes, stash/reset/cleanup, bypasses, auto-merge waiting on future gates or
 production actions. Serialize merges; refresh main/dependencies after each and
-verify the resulting merge state/SHA. A green CI PR with no required PASS stays held.
+verify the resulting merge state/SHA.
 
 ## Independent orchestration audit
 
@@ -375,7 +342,7 @@ concerns; no entire transcript. The auditor is independent, cannot fix code,
 launch agents, change authority or grant PR PASS. Surface every concern with its
 resolution/status, including withdrawn claims; disclose its evidence limits.
 An exhausted audit is incomplete even if partial feedback was recovered. No
-automatic audit retry. Audit work counts toward the model concurrency limit.
+automatic audit retry.
 
 ## Owner approvals
 
@@ -449,9 +416,8 @@ Talking to the owner:
   dashboard renders CommonMark with tables only: no mermaid (owner 2026-11-09); draw diagrams in ASCII inside a code block.
 
 For every requested item report actual checks, omissions, CI/conflicts,
-dependencies, named owner and next action. Missing proof stays visible; do not
-bury incomplete reviews behind passing test counts. Record unpushed/local work
-and source-signature uncertainty. Correct wrong earlier claims plainly.
+dependencies, named owner and next action. Missing proof stays visible. Record
+unpushed/local work and source-signature uncertainty. Correct wrong earlier claims plainly.
 Never draft approval for work the owner has not reviewed unless asked. Check for
 approval already given elsewhere before drafting; verified preapproval persists
 within its scope, but never substitutes for a required final reviewer gate.
@@ -459,9 +425,7 @@ within its scope, but never substitutes for a required final reviewer gate.
 Merge only the intersection of explicit owner authorization, current independent
 PASS, exact-head green required CI, clean merge and landed/satisfied dependencies.
 Scope an executor only after that intersection is nonempty. No eligible PR means
-report the holds without launching a no-op agent. Deployment remains a separate
-explicit action. Manual orchestration discipline is not an implemented automated
-QA/merge gate; describe enforcement gaps honestly.
+report the holds without launching a no-op agent.
 
 **The merge gate**, per PR, in this order; stop at the first failure:
 
@@ -501,10 +465,7 @@ Merge top-down in matrix order (pr-matrix).
 ## Maintaining this skill
 
 Keep reusable policy here and runtime details in the adapter. Keep existing
-tracker.py structural; changing a prose rule does not add script support or CI
-enforcement. For script changes use its behavioral tests/mutants. For skill-only
-changes smoke the installed skill loader/prompt builder and documented CLI help,
-without a paid model call. Record what actually loaded and any runtime limits.
+tracker.py structural. For script changes use its behavioral tests/mutants.
 
 Project adapters: before applying this skill in a repository, look for
 `projects/<repository-name>.md` next to this file and read it. It holds only that
@@ -513,6 +474,3 @@ launch recipe); it adds to this skill and overrides it where it says so. Check i
 for drift each run (rules here it contradicts without saying so, commands that no
 longer exist) and report drift in one line. Generic improvements go in this file,
 never in an adapter.
-
-Updated 2026-11-09: worklist, routing by kind of work, shared-machine memory, owner
-approvals, the ordered merge gate and talking to the owner, from the DPA orchestration.
