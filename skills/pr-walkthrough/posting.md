@@ -8,7 +8,7 @@ and the dashboard's checks. What a walkthrough says is decided there, not here.
 Render a copy, never the
 attached file: in a copy, hide every other sheet and delete the `_xlnm.Print_*`
 defined names (deleting sheets breaks formulas; LibreOffice still exports a hidden
-sheet that has a print area: 731 pages on WV), then
+sheet that has a print area: 731 pages on one deal), then
 `soffice -env:UserInstallation=file://<your scratch>/lo-profile --headless --convert-to pdf`
 (your own profile, one conversion at a time; parallel runs hang), find the
 tab's page with `pdftotext` (search a label on it), `pdftoppm -png -r 110 -f N -l N`,

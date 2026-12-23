@@ -72,9 +72,8 @@ this to "no git". Do not pass `--no-lsp` merely to avoid required code intellige
 A review round starts a fresh session (tracker, "Pairing, bounds and async execution").
 Use `--resume=<saved-session-path>` only for other scoped, authorized follow-up work, not
 automatic recovery of an exhausted full review. Preserve session IDs and reports.
-Model names are configurable; `openai-codex/gpt-6.1-sol` was the review model in
-the 2026-10-05 session, not a permanent provider constraint. Example flags were
-checked against installed omp v18.4.11; recheck after upgrades.
+Model names are configurable; the project adapter names them. Check the example flags
+against the installed omp's `--help`.
 
 ## Claude CLI / cheaper mechanical executor
 
@@ -87,9 +86,7 @@ timeout <outer-seconds> claude -p --model <role-model> --effort low \
 ```
 
 `--` before the prompt terminates variadic `--tools`. Choose a model actually
-available to the authenticated CLI; Sonnet 5.5 is the owner's suggested cheaper
-mechanical role, not an independent review requirement. Opus 5.5 was used for
-implementation/auditing in the session. Use only the tools/actions needed.
+available to the authenticated CLI, by role (SKILL.md, "Route by kind of work"). Use only the tools/actions needed.
 For implementer jobs add Edit/Write explicitly and use an isolated worktree.
 No tools for dispatching nested agents or other model calls.
 
@@ -118,9 +115,6 @@ The owner can delegate mechanical execution to this bounded role; otherwise the
 author merges. The orchestrator decides the eligible allowlist before launch.
 The executor cannot turn NOT_REVIEWED into PASS or repair a blocked PR by choosing
 its own conflict resolution. A rejected hook is a stop, not permission to bypass.
-No separate mechanical-git skill was found in the inspected global, synced,
-plugin or EarningsPulse Claude skills on 2026-10-05; this section supplies the
-requested Claude-side recipe without inventing an installed helper.
 
 ## Message-capable runtimes
 
