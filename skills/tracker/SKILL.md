@@ -250,6 +250,13 @@ box that crashed out of memory on 2026-10-08).
   Every reviewer brief says to check that list with the reviewer's own search words
   (review-pr section 1). A project that has no inventory tool of its own is no reason
   to skip either.
+- **Every implementer brief carries the dependency rule** (owner 2026-12-23), word for word:
+
+  > **Dependencies.** When you add or change a dependency, look up its current versions and
+  > known vulnerabilities; don't pick one from memory. Use the newest stable version that
+  > works with the project and has no known serious vulnerability. If you can't, say why in
+  > the PR. Pin it in the project's lockfile and run the tests. If you notice an existing
+  > dependency is vulnerable, report it as its own PR.
 - Use ranges, filtered inventories and bounded output. Logs/diffs/reports stay in
   artifacts; workers read the relevant subset. No giant transcript/JSON bundle in
   a prompt and no private reasoning, encrypted provider data, credentials or
