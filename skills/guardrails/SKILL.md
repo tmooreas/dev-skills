@@ -19,6 +19,11 @@ When the machine or the network refuses something, someone decided that. Access 
 a blocked or reset connection, a certificate or revocation failure, a blocked program, a
 policy message and a permission prompt are all refusals.
 
+An ordinary error is not a refusal (owner 2026-12-23): a script in the project that is not
+marked executable, a wrong path, a missing module, a failing test. Fix it and carry on. This
+covers only the project's own files and your own scratch; a file that came from outside, or
+a folder that is not yours, is not covered. When you cannot tell which it is, it is a refusal.
+
 - Stop that path at the first refusal.
 - Never try a second route to the same end: no other tool, shell, runtime, protocol,
   port, path, folder, account, proxy, mirror or flag. Reaching the same goal another
@@ -73,6 +78,9 @@ block, word for word, in every brief whose worker can run commands:
 > Do not download or install any program, change any system or security setting, raise
 > privileges, or move files to get past a location rule, unless this brief names that
 > exact action as approved by the owner. Report the exact command and error and wait.
+> An ordinary error in the project's own files or your scratch (a script not marked
+> executable, a wrong path, a missing module, a failing test) is yours to fix. If you
+> cannot tell which it is, stop.
 
 A worker's report that names a refusal and then a route that worked is an incident (5),
 whatever the tests say.
