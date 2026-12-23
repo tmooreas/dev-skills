@@ -68,10 +68,9 @@ brief for owner approval.
 Keep each section short; the owner can ask for more. Length scales with the diff
 (owner 2026-11-03, on #384's 2,800 words for 17 lines). Budget: a
 docs-only or ≤50-line PR gets ≤400 words in total, one to three lines per section; up
-to ~200 lines, ≤1,200 words; beyond that, as the depth rules below require. Every
-section still appears, and the coverage check still passes. Write each section heading
-as a bold paragraph, `**N. Title**` as below; the coverage check does not find `##`
-headings.
+to ~200 lines, ≤1,200 words; beyond that, the hard limit below. The coverage check
+still passes. Write each section heading as a bold paragraph, `**N. Title**` as below;
+the coverage check does not find `##` headings.
 
 **The budget is a hard limit, and fuck-ups are never cut to meet it** (owner 2026-12-13,
 after walkthroughs of 2,350 to 3,950 words for 71 to 256 lines).
@@ -163,18 +162,9 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
    2026-11-06 made Excel refuse to open the #422 workbooks); name the tab in the text.
    When the PR changes what a workbook or deck shows (owner 2026-11-07), also attach
    before/after LibreOffice screenshots of the cells that changed, base build beside
-   head build, and embed them (`![before](before.png)`). Render a copy, never the
-   attached file: in a copy, hide every other sheet and delete the `_xlnm.Print_*`
-   defined names (deleting sheets breaks formulas; LibreOffice still exports a hidden
-   sheet that has a print area: 731 pages on WV), then
-   `soffice -env:UserInstallation=file://<your scratch>/lo-profile --headless --convert-to pdf`
-   (your own profile, one conversion at a time; parallel runs hang), find the
-   tab's page with `pdftotext` (search a label on it), `pdftoppm -png -r 110 -f N -l N`,
-   and crop to the cells. Formula view does not reach the PDF: to show formulas, add a
-   `FORMULATEXT` column in the copy and label it as added for the screenshot. Open and
-   look at every PNG before embedding it: it shows the named tab, the cells and the
-   change. To stop LibreOffice, kill only the PID you started, never `pkill -f soffice`:
-   other agents render at the same time (2026-11-09, #388).
+   head build, and embed them (`![before](before.png)`). [posting.md](posting.md)
+   says how to render them: render a copy, never the attached file, and look at every PNG
+   before embedding it.
 6. **What it removes or replaces:** old code deleted, old behaviour gone, migrated
    callers. Say if anything old is left behind and why.
 7. **Proof:** the review verdict (reviewer, head, PASS/BLOCKED), CI on this head, the
@@ -222,10 +212,6 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
 An adapter may add sections; it numbers them after the section they follow (9a, 9b), so
 the numbers above stay stable.
 
-Owner notes about walkthroughs are rules for every later walkthrough: add each one to
-this skill (or the project adapter, if project-specific) in the same turn, then commit
-and push it (see "Keeping this skill current").
-
 ## Antipattern checklist
 
 The list is `../review-pr/red-flags.md`: read it and check each row against the diff,
@@ -260,31 +246,21 @@ Post every walkthrough to the owner dashboard:
 (text on stdin; `--attach <file>` per output file; `--base <branch>` for a PR stacked
 on another PR, so the diff is its own lines). It stores the PR's diff and runs the
 checks: every changed line is placed beside the text, and every touched name is
-explained (code in section 4, tests anywhere). A name is explained by a paragraph, list
-item or table row that says something about it: at least three words of text outside
-code spans, and at least one per touched name it holds. A run of names ("Also touched:
-`a`, `b`, `c`") explains none of them (owner 2026-12-15). A new function, class or
-module-level name that no other added line of the PR uses, test or caller, needs a line
+explained (code in section 4, tests anywhere). [posting.md](posting.md)
+says what counts as explained and how to fix a failed check; read it before posting. A new
+function, class or module-level name that no other added line of the PR uses, test or caller, needs a line
 holding its name and `Why declared:` with the reason it exists before its first user
 (owner 2026-12-15); if there is no good reason, that is a finding for the antipattern check (section 9),
-not a line to write. Each changed block shows once (owner 2026-10-29:
-repeated diffs bury the explanation), under the paragraph that explains it best: the
-one naming the block's own function, then the one also naming its file, then section 4
-(section 8 for tests), then the paragraph naming the fewest blocks. So name a function
-in the bullet that explains it, and name the file for blocks a bullet covers only by
-usage (imports, call-site swaps). It exits non-zero and lists what is missing; fix
+not a line to write. It exits non-zero and lists what is missing; fix
 the text and post again until it passes, then send it in chat.
 In the same turn, post or refresh the project's matrix. The walkthrough and its approval
 controls appear on the project home page once the PR is ready for the table (pr-matrix).
-`owner-dash … check N` refetches the diff at the current head and re-runs the checks.
 When the owner asks for a walkthrough you already wrote and the head has not moved,
 run `owner-dash … show walkthrough N` and paste its text rather than writing it again.
-The owner reads walkthroughs (with their diffs inline), reviews and the matrix at
-`http://localhost:8765` (`owner-dash serve`); matrix rows expand to the walkthrough.
 
 ## Keeping this skill current
 
-When the owner changes how walkthroughs work, edit this file or the adapter, then
-commit only those lines and push: `git pull --ff-only`, `git add -p <file>`, commit,
-`git push`. Never reset, stash, rebase or overwrite edits that are not yours; if the
+An owner note about walkthroughs is a rule for every later one: edit this file or the
+adapter in the same turn, then commit only those lines and push: `git pull --ff-only`,
+`git add -p <file>`, commit, `git push`. Never reset, stash, rebase or overwrite edits that are not yours; if the
 branch has diverged, stop and say so.
