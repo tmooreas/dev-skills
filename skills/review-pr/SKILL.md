@@ -276,7 +276,13 @@ architecture-fit answers beside the net-value call; don't hide findings in prose
 
 A verdict reads in this order: the verdict line (PASS, BLOCKED or NOT_REVIEWED at the
 exact head), the real-data sweep result, the section 0 answers with the project
-adapter's questions, the status of each known-and-unfixed item, then findings.
+adapter's questions, the **design choices**, the status of each known-and-unfixed item,
+then findings.
+
+**Design choices** are for the owner, who answers on design (owner 2026-12-23). For each
+decision the PR makes that could reasonably have gone another way: what it decided, the
+main alternative and what that would cost, and which you would pick and why. Draw them from
+section 0 (existing owner, simpler shape, architecture fit). "None" needs a reason.
 
 Report exact head/base, implementer and reviewer identities, executed commands and
 results, runtime readback, mutations/probes, historical method, ranked findings
