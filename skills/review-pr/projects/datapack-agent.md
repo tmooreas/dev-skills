@@ -21,5 +21,5 @@ blocks a PASS.
 
 ## Sweep data
 
-- **Real first:** the deal whose problem the PR's reason names, plus every vault or `Deals/` deal holding the same kind of input (e.g. a model P&L: Titan's Financial Model). Opt-in features get declared on those deals as an associate would, following the skill text at head.
+- **Real first:** the deal whose problem the PR's reason names, plus every vault or `Deals/` deal holding the same kind of input (e.g. a P&L in a financial model). Opt-in features get declared on those deals as an associate would, following the skill text at head.
 - **Synthetic corpus, then:** the committed synthetic deals (`Deals/NovaTech_Synthetic` and the test fixtures), at base and head. A new behavior no synthetic deal reaches is a finding against the corpus; name the case to add.

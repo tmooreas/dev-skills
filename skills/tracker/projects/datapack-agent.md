@@ -17,7 +17,7 @@ generic skill only with the owner's say-so.
   the ledger before acting (it wins over the summary). Jobs are queued in
   `~/dpa-lanes/queue.txt`, started one at a time by the `queue` tmux window.
 - Models, as agents in `~/.omp/agent/agents/` (the skill's "Route by kind of work"):
-  `dpa-mech` is Sonnet 5.5 (owner 2026-10-23), `dpa-impl` is Opus 5.5, `dpa-review` is
+  `dpa-mech` is Sonnet (owner 2026-10-23), `dpa-impl` is Opus, `dpa-review` is
   `openai-codex/gpt-6.1-sol` (owner 2026-11-02). `openai-codex/gpt-6-astra` is an advisor only: a bounded, read-only
   question on a hard design or a disputed finding, with a compact packet; never routine
   review or implementation (expensive). Claude models only when `omp usage` shows
@@ -28,7 +28,7 @@ generic skill only with the owner's say-so.
 
 /tmp is a 7.7 GB RAM disk on this machine, shared with the esr project's agents. Scratch worktrees, venvs, temp deal copies and pytest's basetemp go under `~/scratch` (launch workers with `TMPDIR=~/scratch/tmp`), never /tmp. pytest runs with `-n 4` at most, never `-n auto`. Load one large workbook at a time. Smokes copy deals to `~/scratch`, not `/tmp`.
 
-Headroom numbers for the skill's "Shared machine" (owner 2026-11-05). Before each spawn, run `owner-dash --project datapack-agent approvals` and confirm the lane's brief is approved (new work and bug fixes alike; only reviews and mechanical git work on approved work are exempt; owner 2026-11-06), then read `free -g` (available) and weigh the job: read-only, review-of-text and mechanical git lanes are light (under 1 GB); a lane that builds, ingests or recalculates a real deal is heavy (several GB, through `~/scratch/bigjob`: two slots, starts while 6 GB is free; one slot per lane); Excel is one at a time behind the lock. Start light lanes while available memory stays above about 4 GB; start a heavy lane only when its expected size fits above that margin. Small deals (under 3 GB) may skip bigjob while 6 GB is free, under `prlimit --as=6000000000` with `MALLOC_ARENA_MAX=2` (2026-11-09); MacQueen, Aegis and Pave stay on bigjob.
+Headroom numbers for the skill's "Shared machine" (owner 2026-11-05). Before each spawn, run `owner-dash --project datapack-agent approvals` and confirm the lane's brief is approved (new work and bug fixes alike; only reviews and mechanical git work on approved work are exempt; owner 2026-11-06), then read `free -g` (available) and weigh the job: read-only, review-of-text and mechanical git lanes are light (under 1 GB); a lane that builds, ingests or recalculates a real deal is heavy (several GB, through `~/scratch/bigjob`: two slots, starts while 6 GB is free; one slot per lane); Excel is one at a time behind the lock. Start light lanes while available memory stays above about 4 GB; start a heavy lane only when its expected size fits above that margin. Small deals (under 3 GB) may skip bigjob while 6 GB is free, under `prlimit --as=6000000000` with `MALLOC_ARENA_MAX=2` (2026-11-09); larger deals stay on bigjob.
 
 ## Launch recipe
 
@@ -62,10 +62,10 @@ owner-approval rules apply. Here:
 - **Standing approval for run_cut slices** (owner 2026-10-08): a brief for a run_cut slice that follows the approved scheme (typed request validated against the cut's definition; keys as JSON objects of declared fields; layout emits key + cell kind; answers.py / run_cut.py reused; refusals with declared reasons; provisional before CP1) launches without asking. Anything beyond that scheme, or any scope creep, goes back to the owner. Merges still follow the walkthrough rule.
 - Markdown edits (FEATURE_MAP, SKILL, references, docs) change only the words that must change, in place: never rewrite, reword or reflow a line or paragraph wholesale, so the owner's diff shows just the change (owner 2026-10-22). Every brief carries this rule.
 - Every walkthrough's Code section includes a "data journey": how the data flows from source to output through the changed code, before → after, illustrated with the actual code lines that move it (owner 2026-10-22).
-- Agent context is the orchestrator's job (owner 2026-10-23). Never send a review round or follow-up to a worker whose context is large (> ~150K tokens); long contexts bill as extra usage, not the weekly plan, and on 10-22 they exhausted the monthly spend cap and stalled every lane. Start a fresh agent instead, with a short handoff: worktree path, branch, head, what's done, what's left, the review file. Reviewers start fresh every round.
+- Agent context is the orchestrator's job (owner 2026-10-23). Never send a review round or follow-up to a worker whose context is large (> ~150K tokens); long contexts bill as extra usage, not the weekly plan, and on 10-22 they exhausted the monthly spend cap and stalled every lane. Start a fresh agent instead, with a short handoff: worktree path, branch, head, what's done, what's left, the review file.
 - Brief names on the dashboard match the files in `~/dpa-lanes/briefs/`.
-- Reports are named `<eval>-<deal>` (e.g. `compare-rts`, `titan-heldout`) and posted when the run finishes.
-- The workbook compare is the launch gate and scores top-down (owner 2026-11-02, with Matt and Jono): headline numbers first (revenue, gross profit, gross margin %, EBITDA where present, customer count, top-10 customers), then sub-headlines, then detail, drilling down only to explain a gap. Numbers within 1% pass; customer lists score by overlap; a definition difference is recomputed under their definition before it counts as one. Packs built with DPA (Jacuzzi) are not scored.
+- Reports are named `<eval>-<deal>` and posted when the run finishes.
+- The workbook compare is the launch gate and scores top-down (owner 2026-11-02, with two colleagues): headline numbers first (revenue, gross profit, gross margin %, EBITDA where present, customer count, top-10 customers), then sub-headlines, then detail, drilling down only to explain a gap. Numbers within 1% pass; customer lists score by overlap; a definition difference is recomputed under their definition before it counts as one. Packs built with DPA are not scored.
 - A held-out deal stays held out only until its first cold scored run is recorded (owner 2026-11-04). Then its folder is open to every lane, for triage, fixes and compares, and its results count as ordinary. Cases of the deal not yet run cold stay held out until they are.
 
 ## Speed rules (2026-10-07)
@@ -76,7 +76,7 @@ owner-approval rules apply. Here:
   `/mnt/c/CodeProjects/_dpa_scratch/venv312/Scripts/python.exe` for Excel/COM); the
   local full suite and CI must both pass before a merge (owner 2026-12-23).
 - A reviewer's non-blocking notes become follow-ups, not another round.
-- Reviews go to `dpa-review` (GPT) again (owner 2026-11-02), on `openai-codex/gpt-6.1-sol` (owner 2026-11-02): a fresh session each round, independent of the implementer. When dpa-review is unavailable the PR waits for it; Claude does not review in its place (owner 2026-12-23).
+- Reviews go to `dpa-review` (GPT, owner 2026-11-02). When dpa-review is unavailable the PR waits for it; Claude does not review in its place (owner 2026-12-23).
 - Keep the next briefs approved ahead.
 
 ## Dev checks every implementer result carries
