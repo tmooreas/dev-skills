@@ -292,13 +292,33 @@ def python_lines(lines):
     return shown
 
 
+def starts(header):
+    """The old and new files' first line numbers in a git hunk header."""
+    return tuple(int(n) for n in re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)", header).groups())
+
+
+def numbered(lines, old, new):
+    """Each diff line's (old, new) line numbers; a side the line is not in is blank."""
+    out = []
+    for line in lines:
+        in_old, in_new = line[:1] in ("-", " "), line[:1] in ("+", " ")
+        out.append((old if in_old else "", new if in_new else ""))
+        old, new = old + in_old, new + in_new
+    return out
+
+
 def diff_html(path, hunks):
     """Prose (.md) shows an edited line once with its changed words marked; code keeps plain removed/added lines,
-    syntax-coloured for Python."""
+    syntax-coloured for Python. The numbers are attributes that CSS draws, so copied code has none."""
     rows, prose = [], path.endswith(".md")
+
+    def row(css, content, old, new):
+        rows.append(f'<span class={css} data-o="{old}" data-n="{new}">{content}</span>')
+
     for hunk in hunks:
         rows.append(f'<span class=dh>{html.escape(hunk["header"])}</span>')
         lines, i = hunk["lines"], 0
+        at = numbered(lines, *(hunk.get("at") or starts(hunk["header"])))
         code = python_lines(lines) if path.endswith(".py") else [html.escape(l[1:]) for l in lines]
         while i < len(lines):
             minus = i
@@ -308,21 +328,23 @@ def diff_html(path, hunks):
             while plus < len(lines) and lines[plus][:1] == "+":
                 plus += 1
             if prose and minus > i and plus > minus:
-                olds, news, at = lines[i:minus], lines[minus:plus], 0
-                for old in olds:
-                    hit = next(((j, edit) for j in range(at, len(news)) if (edit := inline(old, news[j]))), None)
+                shown = minus
+                for o in range(i, minus):
+                    hit = next(((n, edit) for n in range(shown, plus) if (edit := inline(lines[o], lines[n]))), None)
                     if not hit:
-                        rows.append(f"<span class=dd>{html.escape(old)}</span>")
+                        row("dd", html.escape(lines[o]), *at[o])
                         continue
-                    j, edit = hit
-                    rows += [f"<span class=da>{html.escape(l)}</span>" for l in news[at:j]]
-                    rows.append(f"<span class=dm>{edit}</span>")
-                    at = j + 1
-                rows += [f"<span class=da>{html.escape(l)}</span>" for l in news[at:]]
+                    n, edit = hit
+                    for k in range(shown, n):
+                        row("da", html.escape(lines[k]), *at[k])
+                    row("dm", edit, at[o][0], at[n][1])
+                    shown = n + 1
+                for k in range(shown, plus):
+                    row("da", html.escape(lines[k]), *at[k])
                 i = plus
                 continue
             line = lines[i]
-            rows.append(f'<span class={ {"+": "da", "-": "dd"}.get(line[:1], "dc") }>{html.escape(line[:1])}{code[i]}</span>')
+            row({"+": "da", "-": "dd"}.get(line[:1], "dc"), html.escape(line[:1]) + code[i], *at[i])
             i += 1
     return f'<div class=diff><div class=df>{html.escape(path)}</div><pre>{"".join(rows)}</pre></div>'
 
@@ -349,10 +371,12 @@ def line_names(path, hunk):
 
 def pieces(path, hunk):
     lines, names = hunk["lines"], line_names(path, hunk)
-    c = int(re.match(r"@@ -\d+(?:,\d+)? \+(\d+)", hunk["header"]).group(1))
-    at, runs, run = [], [], []
+    o, c = starts(hunk["header"])
+    old_at, at, runs, run = [], [], [], []
     for k, line in enumerate(lines):
+        old_at.append(o)
         at.append(c)
+        o += line[:1] in " -"
         c += line[:1] in " +"
         if line[:1] != " ":
             run.append(k)
@@ -387,7 +411,8 @@ def pieces(path, hunk):
         owners = [o for o in owners if o]
         real = [at[k] for k in range(first, last + 1) if lines[k][:1] in "+-" and lines[k][1:].strip()] or [at[first]]
         out.append({"header": " ".join([f"{Path(path).name}:{at[start]}", ", ".join(owners)]).strip(),
-                    "lines": lines[start:end + 1], "names": owners, "span": (real[0], real[-1])})
+                    "at": (old_at[start], at[start]), "lines": lines[start:end + 1], "names": owners,
+                    "span": (real[0], real[-1])})
     return out
 
 
@@ -923,7 +948,9 @@ form.ap button{margin-left:10px}form.ap .msg{margin-left:10px}
 .diff{border:1px solid var(--line);border-radius:4px;margin:6px 0;overflow:hidden}
 .df{background:var(--card);border-bottom:1px solid var(--line);padding:3px 10px;font-size:.84em;color:var(--soft)}
 .diff pre{margin:0;padding:4px 0;border:0;border-radius:0;font-size:.82em;background:var(--bg)}
-.diff pre span{display:block;padding:0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff pre span{display:block;position:relative;padding:0 10px 0 13ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.diff pre span::before,.diff pre span::after{position:absolute;top:0;width:5ch;text-align:right;color:var(--dim)}
+.diff pre span::before{content:attr(data-o);left:0}.diff pre span::after{content:attr(data-n);left:6ch}
 .da{background:var(--add)}.dd{background:var(--del)}.dh{color:var(--dim);background:var(--hunk)}
 .dm{background:var(--mod)}.dm del{background:var(--cut);color:var(--cutink)}.dm ins{background:var(--ins);text-decoration:none}
 i[class^=y]{font-style:normal}[class^=yk],.yow{color:var(--k)}[class^=ys]{color:var(--s)}
