@@ -13,6 +13,8 @@
     owner-dash turn                                               (start of a turn: a service down or an approval not acted on)
     owner-dash ack pr 362                                         (an inbox approval acted on)
     owner-dash notice "tracker: briefs now carry the stop rule"   (one line every project's session reads at its next turn)
+    owner-dash merge 362 [--check]                                (merge, or refuse by name; --check only checks)
+    owner-dash merges                                             (merged PRs that never passed `merge`)
     owner-dash ack notice 3fa9c1                                  (a notice read)
     owner-dash install [--port 8765]                              (serve and watch as systemd user services, plus the omp hook)
 
@@ -44,6 +46,8 @@ from markdown_it import MarkdownIt
 from markdown_it.token import Token
 from pygments.lexers import PythonLexer
 from pygments.token import STANDARD_TYPES
+
+import merge_gate
 
 ROOT = Path(environ.get("OWNER_DASH_DIR", Path.home() / ".local/share/owner-dash"))
 HTMX = Path(__file__).parent / "static" / "htmx.min.js"
@@ -1530,7 +1534,15 @@ def install(args):
     print(f"owner-dash: services enabled (dashboard on :{args.port}), linger on; omp hook at {hook}")
 
 
+def kept_diff(project, number):
+    return ROOT / project / "approved" / f"pr{number}.diff"
+
+
 def record(project, kind, name, seen, action, via):
+    if kind == "pr" and action == "approve":  # what the owner saw, for `merge` to compare with
+        kept = kept_diff(project, name)
+        kept.parent.mkdir(exist_ok=True)
+        shutil.copy2(target(project, "walkthrough", name).with_suffix(".diff"), kept)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with (ROOT / project / "approvals.jsonl").open("a", encoding="utf-8") as log:
         log.write(json.dumps({"kind": kind, "name": name, "version": seen, "action": action, "at": stamp,
@@ -1545,6 +1557,44 @@ def record_chat(args):
         sys.exit(f"owner-dash: nothing approvable posted at {path}")
     record(args.project, args.kind, args.name, now, args.action, "chat")
     print(f"{args.kind} {args.name} {args.action} at {now} (chat)")
+
+
+def approved_diff(project, number, decision):
+    """The diff the owner approved, or None. An approval from before diffs were kept has it only while the
+    walkthrough is still posted at that head."""
+    for path in (kept_diff(project, number), target(project, "walkthrough", number).with_suffix(".diff")):
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        if decision and text.startswith(f"# head {decision['version']} "):
+            return text
+    return None
+
+
+def merge(args):
+    repo, log = repo_of(args), ROOT / args.project / "merges.jsonl"
+    if not repo:
+        sys.exit("owner-dash: no --repo and none known")
+    decision = decisions(ROOT / args.project).get(("pr", args.n))
+    try:
+        head, draft = merge_gate.passed(repo, args.n, decision, approved_diff(args.project, args.n, decision))
+        with log.open("a", encoding="utf-8") as out:
+            out.write(json.dumps({"pr": args.n, "head": head, "approved": decision["version"],
+                                  "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}) + "\n")
+        if not args.check:
+            merge_gate.merge(repo, args.n, head, draft)
+    except merge_gate.Refused as refusal:
+        sys.exit(f"REFUSED {refusal}")
+    print(f"{'OK to merge' if args.check else 'MERGED'} #{args.n} at {head}")
+
+
+def merges(args):
+    log = ROOT / args.project / "merges.jsonl"
+    if not log.is_file():
+        return print("nothing has gone through `merge` yet")
+    rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    try:
+        print("\n".join(merge_gate.skipped(repo_of(args), rows)) or "none skipped the gate")
+    except merge_gate.Refused as refusal:
+        sys.exit(f"owner-dash: {refusal}")
 
 
 def list_approvals(args):
@@ -1586,13 +1636,18 @@ def main():
     p_show.set_defaults(attach=[])
     sub.add_parser("check", help="refetch a posted walkthrough's diff and run its checks").add_argument("n")
     sub.add_parser("approvals", help="each PR's and brief's latest decision, and whether it matches what is posted")
+    p_merge = sub.add_parser("merge", help="merge a PR that passes every check, or refuse it by name")
+    p_merge.add_argument("n")
+    p_merge.add_argument("--check", action="store_true", help="only check; the project's own command merges")
+    sub.add_parser("merges", help="merged PRs that never passed `merge`")
     p_rec = sub.add_parser("record", help="record an approval or withdrawal the owner gave in chat")
     p_rec.add_argument("action", choices=("approve", "withdraw"))
     p_rec.add_argument("kind", choices=("pr", "brief"))
     p_rec.add_argument("name")
     args = parser.parse_args()
     args.project = args.project or default_project()
-    commands = {"serve": serve, "watch": watch, "turn": turn, "ack": ack, "install": install, "notice": notice}
+    commands = {"serve": serve, "watch": watch, "turn": turn, "ack": ack, "install": install, "notice": notice,
+                "merge": merge, "merges": merges}
     if args.command in commands:
         return commands[args.command](args)
     if args.command == "approvals":
