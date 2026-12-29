@@ -2,8 +2,10 @@
 # Fast-forward this dev-skills checkout to its upstream before a skill runs.
 # Safe for several agent sessions at once: one sync at a time (flock), and it
 # only ever fast-forwards. It never merges, rebases, stashes, resets or discards.
-# It always exits 0 and prints one line, so a skill can run it unconditionally.
+# It always exits 0 and prints its status in one line, so a skill can run it unconditionally.
+# It first says where to report a problem, since every skill runs it and so every agent reads it.
 set -u
+echo "dev-skills: if a skill or command here is wrong, unclear or in your way, file it: gh issue create -R tmooreas/dev-skills (look for an open one first). The repository is public: no project, deal or people's names, no data, no internal paths."
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 lock="${XDG_RUNTIME_DIR:-${HOME}/.cache}/dev-skills-sync.lock"
 mkdir -p "$(dirname "$lock")"
