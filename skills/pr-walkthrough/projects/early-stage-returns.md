@@ -30,19 +30,19 @@ directly and never go through the Windows helper.
 - Section 2 names the workbook incident by sheet!cell and number where there is one.
 - Section 3's diagram runs from assumptions.yaml or the CLI through the fill, the
   workbook and QC to the user.
-- Section 4 names, for template changes, the sheet!cell and its recipe in
-  `esr/template_patch.yaml`.
+- Section 4 names, for template changes, the sheet!cell and its edits file in
+  `templates/v4-edits/`.
 - Section 5 quotes IRR/MOIC from Excel-COM only. Label engine or LibreOffice figures
   "indicative".
 - Section 7 adds the native record (checks, scenarios, SHA), the oracle where returns
   move, and the executed review with what it ran.
 - Section 8's independent answers here are, in order: Excel-COM's own calculation (a
-  frozen native record), the oracle (`esr/oracle.py`), a golden model's shipped answer,
+  frozen native record), the oracle (`esr/oracle_v10/`), a golden model's shipped answer,
   and values worked by hand in the test. An expected IRR, cell value or formula copied
   from the patched template, the engine or a previous run is not independent. A test
   that pins the template's current wrong value is codifying a bug.
-- Section 11 counts committed evidence (`tests/evidence/`, xlsx) separately from the
-  800-line guide.
+- Section 11 measures the PR against CLAUDE.md rule 13 (250 changed lines, with the files
+  it says do not count listed separately).
 - Add section **9a. Standing questions** after the antipattern check, a sentence each:
   - Are all the defaults this PR's inputs need filled, with nothing left at a template
     sample value?
@@ -62,17 +62,14 @@ directly and never go through the Windows helper.
   the answer.
 - **Tests that copy the code (rule 5):** expectations derived through the code under
   test, or mocks asserted as called.
-- **Unchecked input (rule 6):** a new schema input with no `esr verify` check and no
-  exemption with a reason.
-- **Template workarounds untagged (rule 7):** coping code without `TEMPLATE-PENDING`
-  and its README row.
+- **Template workarounds (rule 7):** code that copes with a template defect. The defect is
+  fixed in the template, by the owner's decision.
 - **Typed values flattened at the Windows boundary:** the PowerShell helper and
   `esr-dev native`. An argument list joined into a command line, a path reduced to a
   filename, or a status recovered from printed text; carry it in the spec or the record.
 - **Real processes:** anything that can start, stop or signal a process outside the test
   harness's audit-hook watch (`tests/test_office.py`).
-- **Code hygiene:** comments that stand in for DECISIONS.md; a file over 600 lines; a
-  ratchet count in `tests/lint_baseline.json` that went up.
+- **Code hygiene:** comments that stand in for DECISIONS.md.
 - **Unneeded backward compatibility** (shared item; esr is greenfield, owner
   2026-10-08). The likely forms here: the Artemis template path, a superseded Sank
   template version, bare `base_case` key aliases, old CLI forms, and old native-run or
@@ -84,3 +81,8 @@ directly and never go through the Windows helper.
   constants as inputs defaulting to his value are allowed. Flag any recipe that adds a
   feature or convention (e.g. linear vesting, removed 2026-10-08), changes his behaviour
   without an implementation error, or drops or simplifies one of his features.
+- **Duplicate owner (reuse first, owner 2026-10-15):** a capability the code already has,
+  written again under another name. Find it with `uv run esr inventory --repeats`,
+  `uv run esr inventory --grep <word>` and a `git grep` for what it does (e.g. `Value2`).
+  The PR body's Reuse section lists the commands run and each capability's home; a
+  missing section or a found duplicate is a finding.
