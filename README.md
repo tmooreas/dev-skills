@@ -70,7 +70,11 @@ offers a fresh one. The click updates the page in place through the vendored
 and puts the old one back with the server's reason if the click is refused. Without JavaScript the
 form posts and reloads. `owner-dash approvals` prints each latest decision and whether it is
 still current; `owner-dash record approve pr|brief <N|name>` records one given in chat, so
-the page shows it.
+the page shows it. Approving a PR keeps the diff that was approved, in `<project>/approved/`.
+`owner-dash merge N` merges a PR or refuses it by name: UNAPPROVED, CHANGED (lines the owner did not see),
+CHECKS, CONFLICT, STACKED, CLOSED or GITHUB (a call to GitHub failed). An approval carries over a rebase when
+every changed line, file by file and in order, was in the approved diff. `--check` checks without merging.
+`owner-dash merges` lists PRs merged without it.
 The matrix page asks the server every 10 s, only while the tab is visible, whether the matrix, a
 walkthrough, an approval or the set of open PRs changed (a 204 when nothing did), and redraws in place,
 keeping open sections and the scroll; it waits while an approval is being saved. Rows new to this browser

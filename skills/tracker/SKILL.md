@@ -429,21 +429,21 @@ report the holds without launching a no-op agent.
 
 **The merge gate**, per PR, in this order; stop at the first failure:
 
-1. Owner approval at the head about to merge (`approvals` shows `current`).
-2. The project's local full suite on that head merged with current main, where the
-   project has one (contract below).
-3. Overlap: compare the files changed on main since the suite's merge base with the
+1. Once the owner has approved it: the project's local full suite on that head merged
+   with current main, where the project has one (contract below).
+2. Overlap: compare the files changed on main since the suite's merge base with the
    PR's files. Any overlap means rerunning the overlapping tests on the new merge: a
    clean merge is not a working one (DPA 2026-10-29: two PRs merged clean, and the
    suite caught a NameError).
-4. Required CI green at that exact head.
-5. `git merge-tree --write-tree origin/main <head>` reports no conflict.
-6. Merge by REST with the head pinned. Re-read the PR head first and stop with
-   HEADMOVED if it is not the approved sha; then
-   `gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge -f sha=<full sha> -f merge_method=merge`,
-   which GitHub refuses if the head moved meanwhile. Mark a draft ready first.
-7. After the merge: ledger it; repost the matrix; retarget PRs stacked on it to its
-   base; run merge-tree for every open PR against the new main and send each new
+3. `owner-dash --project <p> merge <N>`. It checks the owner's approval, that the PR's
+   changes are the ones they approved, CI at the head and conflicts with main, then merges
+   that exact head. Otherwise it prints `REFUSED <NAME>: <why>`: fix what it names, or ask
+   the owner; never merge another way. Where the project has its own merge command, run
+   `merge <N> --check` first and merge only on `OK to merge`. A PR that needs no owner
+   approval (`projects/dev-skills.md`) does not go through it.
+4. After the merge: ledger it; `owner-dash --project <p> merges` lists any PR merged
+   without the command, and each one is reported to the owner; repost the matrix;
+   retarget PRs stacked on it to its base; run merge-tree for every open PR against the new main and send each new
    conflict to its lane; tell the owner what merged and what is next.
 
 Merge top-down in matrix order (pr-matrix).
