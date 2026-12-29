@@ -214,6 +214,7 @@ maintain another independent orchestration policy in a launch prompt.
 Every skill starts by running `bin/skills-sync`, which fast-forwards this checkout to its
 upstream. It takes a lock so parallel sessions don't collide, never merges, rebases,
 stashes or discards, refuses when there are uncommitted edits or local commits, and
-always exits 0 with one status line. Running sessions keep the text they already read;
+always exits 0 with one status line. Before that line it asks agents to file an issue here for
+anything in these skills or commands that is wrong, unclear or in their way (owner 2026-12-29). Running sessions keep the text they already read;
 the next invocation reads the new version. New skills appear only in sessions started
 after the pull.
