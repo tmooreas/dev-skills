@@ -132,7 +132,46 @@ def show(args):
 
 
 def render(md):
-    return MARKDOWN.renderer.render(index_bullets(MARKDOWN.parse(md)), MARKDOWN.options, {})
+    return MARKDOWN.renderer.render(fold_sections(index_bullets(MARKDOWN.parse(md))), MARKDOWN.options, {})
+
+
+def fold_sections(tokens):
+    """Wrap each numbered section (**3. Title** rest, or ## 3. Title) in an open <details>, its title the summary. A
+    section ends at the next numbered one or at a heading of its own level or above."""
+    def raw(text):
+        token = Token("html_block", "", 0)
+        token.content = text
+        return token
+    out, ranks, i = [], [], 0
+    while i < len(tokens):
+        token = tokens[i]
+        heading = token.type == "heading_open"
+        if token.level or not (heading or token.type == "paragraph_open"):
+            out.append(token)
+            i += 1
+            continue
+        block, line = tokens[i:i + 3], tokens[i + 1]
+        numbered = re.match(r"\d+[a-z]?[.)]" if heading else r"\*\*\d+[a-z]?[.)]", line.content)
+        rank = int(token.tag[1]) if heading else 7
+        while (heading or numbered) and ranks and ranks[-1] >= rank:
+            ranks.pop()
+            out.append(raw("</details>"))
+        if numbered:
+            ranks.append(rank)
+            rest = []
+            ends = [k for k, t in enumerate(line.children) if t.type == "strong_close"]
+            if not heading and ends and not re.match(r"\*\*\d+[a-z]?[.)]\*\*", line.content):
+                rest = line.children[ends[0] + 1:]
+                line.children = line.children[:ends[0] + 1]
+            out += [raw("<details class=sec open><summary>"), *(block if heading else [line]), raw("</summary>")]
+            if any(t.content.strip() or t.type not in ("text", "softbreak") for t in rest):
+                body = Token("inline", "", 0)
+                body.children = rest
+                out += [block[0], body, block[2]]
+        else:
+            out += block
+        i += 3
+    return out + [raw("</details>") for _ in ranks]
 
 
 def index_bullets(tokens):
@@ -709,7 +748,7 @@ def walkthrough_html(path):
     if not path.with_suffix(".diff").is_file():
         return files_html + link_files(path, render(path.read_text(encoding="utf-8")))
     out, files, placed, head = place(path)
-    out = index_bullets(out)
+    out = fold_sections(index_bullets(out))
     total, missing, names, whys = coverage(path, files, placed)
     shown = total - sum(changed(h) for _, h in missing)
     status = (f'<p class={"ok" if not missing else "bad"}>Diff at {html.escape(head)}: {shown} of {total} changed lines '
@@ -950,6 +989,8 @@ details[open]>summary::before{transform:rotate(90deg)}summary:hover::before{colo
 tr.wt>td{max-width:0;border-top:none;background:var(--zone)}tr.wt table{display:block;max-width:100%;overflow-x:auto}
 tr.wt summary,details.dx>summary{color:var(--link);font-size:.87em}
 tr.wt details[open]>summary{margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+details.sec{margin:1em 0}details.sec>summary,tr.wt details.sec>summary{margin:0;padding:0;border:0;color:inherit;font-size:1em}
+details.sec>summary>:is(h1,h2,h3,h4,h5,h6){display:inline}
 details.dx{margin:4px 0 10px}details.dx[open]{padding-left:10px;border-left:2px solid var(--line)}
 button{font:inherit}
 button.fold,form.ap button,#foldfix,#folddiff{padding:4px 12px;border:1px solid var(--line);border-radius:4px;
@@ -985,7 +1026,7 @@ tr[data-pr]>td,tr.wt summary{transition:background 1s}tr.fresh>td,summary.fresh{
 SCRIPT = """<button id=foldfix></button><button id=folddiff></button><script>
 // Sections the user opened or closed are remembered per page, against how the page first draws them (code diffs
 // open, the rest folded). Each <details> is keyed by its summaries' text, outermost first, plus how many earlier
-// sections share that text.
+// sections share that text. A numbered section is left out of the keys of what is inside it.
 const store = "open:" + location.pathname;
 let keyed = new Map();
 const label = d => [...(d.querySelector(":scope>summary")?.childNodes || [])]
@@ -996,7 +1037,7 @@ function reopen() {
   for (const d of document.querySelectorAll("details")) {
     d.dataset.dflt ??= d.open ? "1" : "";
     const names = [];
-    for (let e = d; e; e = e.parentElement.closest("details")) names.unshift(label(e));
+    for (let e = d; e; e = e.parentElement.closest("details:not(.sec)")) names.unshift(label(e));
     const name = names.join(" / ");
     seen[name] = (seen[name] || 0) + 1;
     keyed.set(d, `${name} #${seen[name]}`);
