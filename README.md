@@ -91,6 +91,8 @@ The hook passes its session file, which leaves a heartbeat and makes that sessio
 wakes: an approval waiting over 3 minutes while that session has no heartbeat resumes it headless
 (`omp --resume <file> -p`, 90-minute cap) with the approvals as its prompt, at most every 30 minutes until all are
 acked, and shows the owner a Windows toast; with no known session, the toast alone says to start one.
+The watcher also shows one Windows toast when PRs become ready to approve (a matrix table row with a posted walkthrough
+and no approval): grouped, each head once, at most every 15 minutes, and held while `owner-presence` says the owner is away.
 `owner-dash ack pr|brief <N|name>` clears an inbox approval once acted on.
 
 `owner-dash notice "<line>"` leaves one line for the session of every project (`--to <project>` for one): `turn` prints
