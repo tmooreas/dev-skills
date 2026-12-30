@@ -1,4 +1,4 @@
-"""Tests for the Briefs list, over transcripts in the shapes Claude Code and omp write, and through the served page."""
+"""Tests for the Brief page, over transcripts in the shapes Claude Code and omp write, and through the served page."""
 import json
 import pathlib
 import sys
@@ -101,13 +101,13 @@ class List(unittest.TestCase):
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
             get = lambda path: urlopen(f"http://127.0.0.1:{server.server_port}{path}").read().decode()
-            listing = get("/briefs")
+            listing = get("/brief")
             self.assertIn("why &lt;b&gt;?", listing)
-            self.assertIn('<a href="/briefs/s/1#a1">Because of x.</a>', listing)
+            self.assertIn('<a href="/brief/s/1#a1">Because of x.</a>', listing)
             self.assertNotIn("Longer part.", listing)
-            self.assertIn("Longer part.", get("/briefs/s/1"))
+            self.assertIn("Longer part.", get("/brief/s/1"))
             with self.assertRaises(HTTPError) as gone:
-                get("/briefs/s/9")
+                get("/brief/s/9")
             gone.exception.close()
 
 
