@@ -164,6 +164,17 @@ with live metadata. Do not export unrelated/private payloads.
   scope, how it is checked, and a line **"Judgments in code:"** listing each place
   the code decides what data means and who should decide it instead ("none" only
   after checking). A BLOCKED review is reported and stops; the next brief waits.
+- **Work likely to pass 200 changed lines is settled in the brief** (owner 2026-12-29:
+  most approvals they later regretted were large PRs, over design). The brief adds:
+  - the expected size, and the split into PRs of 200 lines or fewer, or why it cannot
+    be split;
+  - **"Design choices:"** each decision that could reasonably go another way, the main
+    alternative and what it costs, and your recommendation. The owner settles these
+    before launch. "None" needs a reason.
+
+  A worker that meets a choice the brief does not settle stops and asks. If other work
+  passes 200 lines while it is being written, its choices go to the owner then, before
+  review.
 - **Screen every option before the owner sees it** (owner 2026-10-08). Check each option, brief and recommendation against
   review-pr's blocking red flags first (custom parsers, code deciding meaning,
   structure dropped then re-parsed, fail-open, duplicate owners). An option that
@@ -181,7 +192,9 @@ with live metadata. Do not export unrelated/private payloads.
   ready, the orchestrator runs the changed behaviour on the exact head through
   the project's real entry points, including one refusal or failure path, reads
   the produced artifacts and shows that output. A reviewer PASS and green CI are
-  not a substitute. The smoke runs the feature's MAIN customer scenario end to end, as
+  not a substitute. For a PR over 200 lines, attach the real output to the walkthrough
+  (`put walkthrough --attach`) so the owner can open it before approving; when there is
+  none to open, say so. The smoke runs the feature's MAIN customer scenario end to end, as
   a user would hit it (e.g. carry forward: polish a workbook, drop new data, carry
   forward, check the polish survived), not only a refusal path or the narrow property
   the tests pin. If the orchestrator cannot run it (needs Excel, a desktop, a real
