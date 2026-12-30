@@ -95,6 +95,11 @@ The watcher also shows one Windows toast when PRs become ready to approve (a mat
 and no approval): grouped, each head once, at most every 15 minutes, and held while `owner-presence` says the owner is away.
 `owner-dash ack pr|proposal <N|name>` clears an inbox approval once acted on.
 
+**Briefs** (`/briefs`, first in the header) lists the owner's questions of the last two weeks: the question's number in its
+session, the time of the latest answer, the first line of the question and of its answers, and the session's title. A link
+opens the whole question with every answer under it. It is read from the transcripts Claude Code and omp write for the user the dashboard runs as,
+so nothing has to be posted and no hook is needed.
+
 `owner-dash notice "<line>"` leaves one line for the session of every project (`--to <project>` for one): `turn` prints
 it until that session runs `owner-dash ack notice <id>`. It is for telling running sessions that a skill or tool changed
 under them. A notice is kept apart from the approvals inbox, so it never wakes or resumes a session.
