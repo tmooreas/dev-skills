@@ -47,6 +47,7 @@ from markdown_it.token import Token
 from pygments.lexers import PythonLexer
 from pygments.token import STANDARD_TYPES
 
+import briefs
 import merge_gate
 
 ROOT = Path(environ.get("OWNER_DASH_DIR", Path.home() / ".local/share/owner-dash"))
@@ -1216,8 +1217,40 @@ def page(project, title, body):
                                   f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/proposals/">Proposals</a>'
                                   f'<a href="/{project}/reports/">Reports</a></nav>')
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title>{STYLE}"
-            f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj>{nav}</nav>{sub}'
+            f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj><a href="/brief">Brief</a>{nav}</nav>{sub}'
             f'<button id=theme title="Switch between light and dark">light / dark</button></header>{body}{SCRIPT}')
+
+
+BRIEFS = briefs.Briefs()
+
+
+def local(at):
+    return datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone().strftime("%m-%d %H:%M")
+
+
+def briefs_page(parts):
+    """/brief lists the owner's questions and what sessions answered; /brief/<session>/<n> is one of them in full."""
+    questions = BRIEFS.questions()
+    if len(parts) == 3:
+        for q in questions:
+            if [q["session"], str(q["n"])] == parts[1:]:
+                asked = html.escape("\n\n".join(q["asked"]))
+                return page(None, briefs.short(q["asked"][0], 60),
+                            f'<p class=when>{html.escape(q["title"])} · {q["n"]}</p>'
+                            f'<blockquote style="white-space:pre-wrap">{asked}</blockquote>'
+                            + "".join(f'<h3 id=a{k}>{local(at)}</h3>{render(text)}' for k, (at, text) in enumerate(q["answers"], 1)))
+        return None
+
+    def answers(q):
+        lines = [f'<a href="/brief/{quote(q["session"])}/{q["n"]}#a{k}">{html.escape(briefs.short(text, 160))}</a>'
+                 for k, (_, text) in enumerate(q["answers"], 1)]
+        return "<br>".join(lines if len(lines) < 4 else [lines[0], f"{len(lines) - 2} more", lines[-1]])
+    rows = "".join(
+        f'<tr><td>{q["n"]}<td class=when>{local(q["answers"][-1][0])}'
+        f'<td>{html.escape(briefs.short(" / ".join(q["asked"]), 200))}<td>{answers(q)}<td>{html.escape(q["title"])}</tr>'
+        for q in questions)
+    return page(None, "Brief", "<h1>Brief</h1><p>What you asked in the last two weeks and what each session answered, "
+                "latest answer first.</p><table><tr><th>#<th>When<th>You asked<th>Answers<th>Session</tr>" + rows + "</table>")
 
 
 def pr_number(path):
@@ -1235,6 +1268,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(page(None, "owner-dash", "<p>Pick a project above.</p>"))
         if parts == ["static", "htmx.min.js"]:
             return self.send(HTMX.read_text(encoding="utf-8"), kind="text/javascript; charset=utf-8")
+        if parts[0] == "brief":
+            found = briefs_page(parts)
+            return self.send(found or page(None, "Not found", "<p>Not found.</p>"), 200 if found else 404)
         project = parts[0]
         parts[1:2] = [kind_arg(p) for p in parts[1:2]]
         base = ROOT / project
