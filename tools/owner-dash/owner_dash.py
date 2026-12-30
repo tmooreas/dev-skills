@@ -1409,11 +1409,58 @@ def wake(project, woken):
     notify(f"{project}: {len(lines)} approval(s) waiting; {what}")
 
 
+READY_EVERY, PRESENCE_EVERY = 900, 60
+
+
+def ready(base):
+    """{PR number: head} for the matrix's table rows with a posted walkthrough the owner has not approved."""
+    matrix, found = base / "matrix.md", {}
+    for line in matrix.read_text(encoding="utf-8").splitlines() if matrix.is_file() else []:
+        m = re.search(r"#(\d+)", line) if line.startswith("|") else None
+        path = m and base / "walkthroughs" / f"pr{m.group(1)}.md"
+        if path and path.is_file():
+            _, now, approved = standing(path)
+            if now and not approved:
+                found[m.group(1)] = now
+    return found
+
+
+def owner_idle():
+    """Whether `owner-presence` says the owner is away; not knowing counts as here."""
+    command = Path(__file__).resolve().parents[2] / "bin" / "owner-presence"
+    out = subprocess.run([str(command)], capture_output=True, text=True, timeout=30)
+    return out.returncode == 0 and json.loads(out.stdout)["state"] == "idle"
+
+
+def announce(state):
+    """One Windows toast for the PRs that became ready to approve since the last one: at most every READY_EVERY seconds,
+    and held while the owner is away. `ready.json` keeps the heads already told, so each is told once."""
+    mark = ROOT / "ready.json"
+    told = json.loads(mark.read_text(encoding="utf-8")) if mark.is_file() else {}
+    new = {p: {n: h for n, h in ready(ROOT / p).items() if told.get(p, {}).get(n) != h} for p in projects_known()}
+    if not any(new.values()) or time.time() < state.get("next", 0):
+        return
+    state["next"] = time.time() + PRESENCE_EVERY
+    lines = []
+    for project, heads in new.items():
+        still_open = open_prs(ROOT / project) if heads else None
+        if heads and still_open is not None:
+            told.setdefault(project, {}).update(heads)
+            numbers = sorted((n for n in heads if n in still_open), key=int)
+            lines += [f"{project} " + ", ".join(f"#{n}" for n in numbers)] if numbers else []
+    if lines and owner_idle():
+        return
+    mark.write_text(json.dumps(told), encoding="utf-8")
+    if lines:
+        state["next"] = time.time() + READY_EVERY
+        notify("Ready to approve: " + "; ".join(lines))
+
+
 def watch(args):
     """Copy each project's new approval rows into its inbox.jsonl until acked, and wake the session when one waits. A
     per-project cursor survives restarts; `put` starts a new project's cursor, and a project seen for the first time
     without one starts at its current end, so history is not replayed. Chat approvals are recorded by the orchestrator itself and are skipped."""
-    woken = []
+    woken, state = [], {}
     while True:
         for log in ROOT.glob("*/approvals.jsonl"):
             lines, cursor = log.read_text(encoding="utf-8").splitlines(), log.with_name("watch.cursor")
@@ -1425,6 +1472,10 @@ def watch(args):
                 print(f"owner-dash: {log.parent.name}: {len(new)} new approval row(s)", flush=True)
             cursor.write_text(str(len(lines)), encoding="utf-8")
             wake(log.parent.name, woken)
+        try:
+            announce(state)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"owner-dash: could not announce the PRs ready to approve: {error}", flush=True)
         for failed in [p for p in woken if p.poll()]:
             what = f"the session resume failed (exit {failed.returncode}); see */wake.log and start the session by hand"
             print(f"owner-dash: {what}", flush=True)
