@@ -3,11 +3,11 @@
 
     owner-dash --repo owner/name put walkthrough 362 file.md     (or - for stdin; also stores the PR's diff)
     owner-dash put review 362 file.md
-    owner-dash put brief settings-match file.md                  (a brief awaiting or past owner approval, by name)
+    owner-dash put proposal settings-match file.md               (a proposal awaiting or past owner approval, by name)
     owner-dash put report compare-rts file.md                    (an eval or comparison result the owner reads, by name; no approval)
     owner-dash put matrix file.md
     owner-dash show walkthrough 362
-    owner-dash approvals                                          (each PR's and brief's latest decision, and whether it is current)
+    owner-dash approvals                                          (each PR's and proposal's latest decision, and whether it is current)
     owner-dash serve [--port 8765]
     owner-dash watch                                              (copies new approvals into each project's inbox)
     owner-dash turn                                               (start of a turn: a service down or an approval not acted on)
@@ -64,6 +64,18 @@ def image_html(self, tokens, idx, options, env):
 
 MARKDOWN.add_render_rule("image", image_html)
 KINDS = ("walkthrough", "review", "brief", "report")
+# The owner's word for a brief they approve is "proposal" (owner 2026-12-29). Stored files, folders and approval rows
+# keep "brief", so an older checkout and this one read the same store; `kind_arg` and `shown` are the only crossings.
+PROPOSAL = {"proposal": "brief", "proposals": "briefs"}
+
+
+def kind_arg(word):
+    return PROPOSAL.get(word, word)
+
+
+def shown(kind):
+    return {v: k for k, v in PROPOSAL.items()}.get(kind, kind)
+
 BRIEF_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 
@@ -78,7 +90,7 @@ def target(project, kind, number=None):
         return base / "matrix.md"
     if kind in ("brief", "report"):
         if not BRIEF_NAME.fullmatch(number):
-            sys.exit(f"owner-dash: a {kind}'s name is lowercase letters, digits and dashes, not {number!r}")
+            sys.exit(f"owner-dash: a {shown(kind)}'s name is lowercase letters, digits and dashes, not {number!r}")
         return base / f"{kind}s" / f"{number}.md"
     return base / f"{kind}s" / f"pr{number}.md"
 
@@ -1201,7 +1213,7 @@ document.getElementById("theme").onclick = () => {
 def page(project, title, body):
     nav = "".join(f'<a href="/{p.name}/">{html.escape(p.name)}</a>' for p in sorted(ROOT.glob("*/")) if p.is_dir())
     sub = "" if not project else (f'<nav><a href="/{project}/">Matrix</a><a href="/{project}/walkthroughs/">Walkthroughs</a>'
-                                  f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/briefs/">Briefs</a>'
+                                  f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/proposals/">Proposals</a>'
                                   f'<a href="/{project}/reports/">Reports</a></nav>')
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title>{STYLE}"
             f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj>{nav}</nav>{sub}'
@@ -1224,6 +1236,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["static", "htmx.min.js"]:
             return self.send(HTMX.read_text(encoding="utf-8"), kind="text/javascript; charset=utf-8")
         project = parts[0]
+        parts[1:2] = [kind_arg(p) for p in parts[1:2]]
         base = ROOT / project
         if not base.is_dir():
             return self.send(page(None, "Not found", "<p>No such project.</p>"), 404)
@@ -1240,11 +1253,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(page(project, "Not found", "<p>Not found.</p>"), 404)
         if len(parts) == 2 and parts[1] in ("briefs", "reports"):
             files = sorted(folder.glob("*.md"), key=lambda f: f.stat().st_mtime, reverse=True) if folder.is_dir() else []
-            body = f"<h1>{parts[1].title()}</h1><ul>" + "".join(
-                f'<li><a href="/{project}/{parts[1]}/{f.name}">{html.escape(f.stem)}</a>{badge(f) if parts[1] == "briefs" else ""}'
+            body = f"<h1>{shown(parts[1]).title()}</h1><ul>" + "".join(
+                f'<li><a href="/{project}/{shown(parts[1])}/{f.name}">{html.escape(f.stem)}</a>{badge(f) if parts[1] == "briefs" else ""}'
                 f'<span class=when>{time.strftime("%m-%d %H:%M", time.localtime(f.stat().st_mtime))}</span></li>'
                 for f in files) + "</ul>"
-            return self.send(page(project, parts[1], body))
+            return self.send(page(project, shown(parts[1]), body))
         if len(parts) == 2:
             files = sorted(folder.glob("pr*.md"), key=pr_number, reverse=True) if folder.is_dir() else []
             still_open = open_prs(base)
@@ -1334,8 +1347,8 @@ $x = $t.GetElementsByTagName('text'); [void]$x.Item(0).AppendChild($t.CreateText
 
 def inbox_lines(project):
     inbox = ROOT / project / "inbox.jsonl"
-    return [f"owner-dash: the owner chose {d['action']} for {d['kind']} {d['name']} at {d['version']} ({d['at']}); "
-            f"act on it, then: owner-dash --project {project} ack {d['kind']} {d['name']}"
+    return [f"owner-dash: the owner chose {d['action']} for {shown(d['kind'])} {d['name']} at {d['version']} ({d['at']}); "
+            f"act on it, then: owner-dash --project {project} ack {shown(d['kind'])} {d['name']}"
             for d in map(json.loads, inbox.read_text(encoding="utf-8").splitlines() if inbox.is_file() else [])]
 
 
@@ -1535,9 +1548,9 @@ def ack(args):
     same = lambda d: d["id"] == args.name if read else (d["kind"], d["name"]) == (args.kind, args.name)
     keep = [r for r in rows if not same(json.loads(r))]
     if len(keep) == len(rows):
-        sys.exit(f"owner-dash: no {'notice' if read else 'inbox approval for ' + args.kind} {args.name}")
+        sys.exit(f"owner-dash: no {'notice' if read else 'inbox approval for ' + shown(args.kind)} {args.name}")
     inbox.write_text("".join(r + "\n" for r in keep), encoding="utf-8")
-    print(f"owner-dash: acked {args.kind} {args.name}; {len(keep)} left")
+    print(f"owner-dash: acked {shown(args.kind)} {args.name}; {len(keep)} left")
 
 
 UNIT = """[Unit]
@@ -1607,7 +1620,7 @@ def record_chat(args):
     if now is None:
         sys.exit(f"owner-dash: nothing approvable posted at {path}")
     record(args.project, args.kind, args.name, now, args.action, "chat")
-    print(f"{args.kind} {args.name} {args.action} at {now} (chat)")
+    print(f"{shown(args.kind)} {args.name} {args.action} at {now} (chat)")
 
 
 def approved_diff(project, number, decision):
@@ -1654,7 +1667,7 @@ def list_approvals(args):
         path = target(args.project, "walkthrough" if kind == "pr" else "brief", name)
         now = version(path) if path.is_file() else None
         state = "current" if now == d["version"] else f"STALE: posted is now {now}"
-        print(f"{kind} {name} {d['action']} {d['version']} {d['at']} ({state})")
+        print(f"{shown(kind)} {name} {d['action']} {d['version']} {d['at']} ({state})")
 
 
 def main():
@@ -1667,7 +1680,7 @@ def main():
     p_put = sub.add_parser("put")
     p_show = sub.add_parser("show")
     for p in (p_put, p_show):
-        p.add_argument("kind", choices=(*KINDS, "matrix"))
+        p.add_argument("kind", type=kind_arg, choices=(*KINDS, "matrix"), metavar="{walkthrough,review,proposal,report,matrix}")
         p.add_argument("rest", nargs="*")
     sub.add_parser("serve").add_argument("--port", type=int, default=8765)
     p_turn = sub.add_parser("turn", help="what to act on before anything else this turn; silent when all is well")
@@ -1676,7 +1689,7 @@ def main():
     p_turn.add_argument("--session-cwd")
     sub.add_parser("watch").add_argument("--every", type=int, default=10)
     p_ack = sub.add_parser("ack", help="an inbox approval has been acted on, or a notice read")
-    p_ack.add_argument("kind", choices=("pr", "brief", "notice"))
+    p_ack.add_argument("kind", type=kind_arg, choices=("pr", "brief", "notice"), metavar="{pr,proposal,notice}")
     p_ack.add_argument("name")
     p_notice = sub.add_parser("notice", help="one line for every project's session to read at its next turn")
     p_notice.add_argument("text")
@@ -1686,14 +1699,14 @@ def main():
     p_put.add_argument("--attach", action="append", default=[], help="file shown with a walkthrough (repeatable)")
     p_show.set_defaults(attach=[])
     sub.add_parser("check", help="refetch a posted walkthrough's diff and run its checks").add_argument("n")
-    sub.add_parser("approvals", help="each PR's and brief's latest decision, and whether it matches what is posted")
+    sub.add_parser("approvals", help="each PR's and proposal's latest decision, and whether it matches what is posted")
     p_merge = sub.add_parser("merge", help="merge a PR that passes every check, or refuse it by name")
     p_merge.add_argument("n")
     p_merge.add_argument("--check", action="store_true", help="only check; the project's own command merges")
     sub.add_parser("merges", help="merged PRs that never passed `merge`")
     p_rec = sub.add_parser("record", help="record an approval or withdrawal the owner gave in chat")
     p_rec.add_argument("action", choices=("approve", "withdraw"))
-    p_rec.add_argument("kind", choices=("pr", "brief"))
+    p_rec.add_argument("kind", type=kind_arg, choices=("pr", "brief"), metavar="{pr,proposal}")
     p_rec.add_argument("name")
     args = parser.parse_args()
     args.project = args.project or default_project()
