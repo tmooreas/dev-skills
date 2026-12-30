@@ -363,12 +363,13 @@ The owner approves on the owner dashboard (`bin/owner-dash`, see the README) or 
 chat. Run `owner-dash --project <p> approvals` before every launch and every merge,
 and ledger every approval you act on.
 
-- **New work needs an approved brief or a chat "yes"** to the stated change. Post each
-  brief with `owner-dash --project <p> put brief <name> <file>` when it is first shown
+- **New work needs an approved proposal or a chat "yes"** to the stated change. A
+  proposal is a brief the owner approves (owner 2026-12-29: use that word with them). Post
+  each with `owner-dash --project <p> put proposal <name> <file>` when it is first shown
   and again on every change (owner 2026-11-02); its first line under the title states
   awaiting approval, approved (date) or done (PR links). Record a chat approval at once
-  with `owner-dash --project <p> record approve brief <name>` (or `pr <N>`), so the
-  page agrees. A brief approval approves the scope, never a PR (owner 2026-11-06).
+  with `owner-dash --project <p> record approve proposal <name>` (or `pr <N>`), so the
+  page agrees. A proposal approval approves the scope, never a PR (owner 2026-11-06).
 - **A PR approval holds at one exact head** (`approvals` shows it as `current`). Ask
   for it only after a full pr-walkthrough of that head (owner 2026-10-08). Once given,
   merge when the gate passes; do not ask again.
@@ -393,8 +394,8 @@ and ledger every approval you act on.
   approval. On omp the installed hook runs `turn` before every prompt and every minute
   while the session is open, and starts a turn when something appears; elsewhere, run
   `owner-dash --project <p> turn` as the turn's first command. Act on each approval (a
-  PR approved at `current`: run the merge gate; a brief: launch it), then
-  `owner-dash --project <p> ack pr <N>` (or `brief <name>`). `turn` also prints
+  PR approved at `current`: run the merge gate; a proposal: launch it), then
+  `owner-dash --project <p> ack pr <N>` (or `proposal <name>`). `turn` also prints
   notices: one line saying a skill or tool this session uses has changed. Read the
   rule it names again before the next brief or merge, then
   `owner-dash --project <p> ack notice <id>`. Never start a session

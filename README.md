@@ -52,7 +52,7 @@ introduced by this repository; the one service is the optional owner dashboard b
 
 ## Owner dashboard
 
-`bin/owner-dash serve` serves posted PR walkthroughs, reviews, briefs, reports and the PR matrix at
+`bin/owner-dash serve` serves posted PR walkthroughs, reviews, proposals, reports and the PR matrix at
 `http://localhost:8765`; `bin/owner-dash put walkthrough N -`, `put review N file`,
 `put brief <name> file`, `put report <name> file` and `put matrix -` post them, and `show` prints one back. The
 Briefs and Walkthroughs lists mark each entry approved, approved an older version, or not approved. Reports
@@ -69,7 +69,7 @@ offers a fresh one. The click updates the page in place through the vendored
 `tools/owner-dash/static/htmx.min.js` (htmx 2.0.11, served locally): it shows the new state at once,
 and puts the old one back with the server's reason if the click is refused. Without JavaScript the
 form posts and reloads. `owner-dash approvals` prints each latest decision and whether it is
-still current; `owner-dash record approve pr|brief <N|name>` records one given in chat, so
+still current; `owner-dash record approve pr|proposal <N|name>` records one given in chat, so
 the page shows it. Approving a PR keeps the diff that was approved, in `<project>/approved/`.
 `owner-dash merge N` merges a PR or refuses it by name: UNAPPROVED, CHANGED (lines the owner did not see),
 CHECKS, CONFLICT, STACKED, CLOSED or GITHUB (a call to GitHub failed). An approval carries over a rebase when
@@ -93,7 +93,7 @@ wakes: an approval waiting over 3 minutes while that session has no heartbeat re
 acked, and shows the owner a Windows toast; with no known session, the toast alone says to start one.
 The watcher also shows one Windows toast when PRs become ready to approve (a matrix table row with a posted walkthrough
 and no approval): grouped, each head once, at most every 15 minutes, and held while `owner-presence` says the owner is away.
-`owner-dash ack pr|brief <N|name>` clears an inbox approval once acted on.
+`owner-dash ack pr|proposal <N|name>` clears an inbox approval once acted on.
 
 `owner-dash notice "<line>"` leaves one line for the session of every project (`--to <project>` for one): `turn` prints
 it until that session runs `owner-dash ack notice <id>`. It is for telling running sessions that a skill or tool changed
