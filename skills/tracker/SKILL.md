@@ -164,6 +164,15 @@ with live metadata. Do not export unrelated/private payloads.
   scope, how it is checked, and a line **"Judgments in code:"** listing each place
   the code decides what data means and who should decide it instead ("none" only
   after checking). A BLOCKED review is reported and stops; the next brief waits.
+- **Ask whether it should exist before building it** (owner 2026-12-31: 9 of 25 finished PRs
+  were dropped the day someone asked). A brief that adds a rule, guard, setting, file or
+  command says what it changes in the real data, as a count and a few real rows, measured
+  with a query or a throwaway script. A fresh agent then judges the brief with
+  `../review-pr/should-it-exist.md`, and judges the PR the same way before its full review.
+  - KEEP goes on. DATA: show the owner the cases to settle, and build nothing. FOLD: put it
+    in the change it belongs to.
+  - DROP is not built. A finished PR that gets DROP goes to the owner with that verdict,
+    never with a recommendation to approve.
 - **Work likely to pass 200 changed lines is settled in the brief** (owner 2026-12-29:
   most approvals they later regretted were large PRs, over design). The brief adds:
   - the expected size, and the split into PRs of 200 lines or fewer, or why it cannot

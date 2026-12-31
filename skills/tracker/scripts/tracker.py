@@ -1353,7 +1353,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     rc.add_argument("--verdict", choices=VERDICTS)
     rc.add_argument("--round", type=int)
     rc.add_argument("--head", help="the head sha the review names")
-    rc.add_argument("--net", help="the review's net-value call, as written")
+    rc.add_argument("--net", help="the should-it-exist verdict, as written")
     rc.add_argument("--asks-note-on", type=int, nargs="*", help="PRs the comment asks a note to be written on")
     sub.add_parser("diff")
     ss = sub.add_parser("sessions", help="each recent session's last owner messages and replies")
