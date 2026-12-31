@@ -4,6 +4,7 @@ import json
 import re
 import threading
 import time
+from collections import Counter
 from pathlib import Path
 
 RECENT = 14 * 86400
@@ -50,6 +51,7 @@ def answer_text(d):
 class Session:
     def __init__(self, path):
         self.path, self.offset, self.title, self.worker, self.questions, self.waiting = path, 0, "", False, [], []
+        self.folders = Counter()
 
     def read(self):
         with self.path.open("rb") as file:
@@ -65,6 +67,7 @@ class Session:
     def take(self, d):
         self.title = d.get("aiTitle") or d.get("customTitle") or (d.get("type") == "title" and d.get("title")) or self.title
         self.worker = self.worker or d.get("entrypoint") == "sdk-cli"  # started by a program, not by the owner
+        self.folders[d.get("cwd") or ""] += 1
         asked, answer = owner_text(d), answer_text(d)
         last = self.questions[-1]["asked"] if self.questions else []
         if asked and asked not in self.waiting + last:  # a message typed mid-turn is written twice
@@ -76,12 +79,23 @@ class Session:
         if answer and self.questions:
             self.questions[-1]["answers"].append((d["timestamp"], answer))
 
+    def project(self, names):
+        """The project named by the folder the session started in, else by the folder it worked in most. A dashboard
+        with one project has only that project's sessions."""
+        if len(names) == 1:
+            return names[0]
+        for folder in [self.path.parent.name] + [f for f, _ in self.folders.most_common()]:
+            for name in sorted(names, key=len, reverse=True):
+                if name in folder:
+                    return name
+        return None
+
 
 class Briefs:
     def __init__(self, home=None):
         self.home, self.sessions, self.lock = Path(home or Path.home()), {}, threading.Lock()
 
-    def questions(self):
+    def questions(self, names=()):
         """Every question answered in the last two weeks with its answers, the latest answer first. A session omp
         continued in a new file repeats the old one's messages, so a question is listed once, from the newest file."""
         found, since = {}, time.time() - RECENT
@@ -92,7 +106,7 @@ class Briefs:
                         self.sessions.setdefault(path, Session(path)).read()
             for s in sorted(self.sessions.values(), key=lambda s: s.path.stat().st_mtime if s.path.is_file() else 0):
                 for q in [] if s.worker else s.questions:
-                    found[q["id"]] = {**q, "title": s.title or s.path.parent.name}
+                    found[q["id"]] = {**q, "title": s.title or s.path.parent.name, "project": s.project(names)}
         oldest = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(since))
         latest = lambda q: q["answers"][-1][0]
         return sorted((q for q in found.values() if latest(q) >= oldest), key=latest, reverse=True)
