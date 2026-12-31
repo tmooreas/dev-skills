@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Independently review a PR to a merge-decision standard. Lead with a real-data verification sweep (changed behavior run at base and head over every available real deal, every difference explained), then check ownership, simplicity and architecture; mutations and boundary probes as applicable. Return exact-head PASS, BLOCKED or NOT_REVIEWED with executable evidence and a net-value call. Use for review-pr, review N, or final PR review.
+description: Independently review a PR to a merge-decision standard. Lead with a real-data verification sweep (changed behavior run at base and head over every available real deal, every difference explained), then check ownership, simplicity and architecture; mutations and boundary probes as applicable. Return exact-head PASS, BLOCKED or NOT_REVIEWED with executable evidence. Use for review-pr, review N, or final PR review.
 ---
 
 # PR review drill
@@ -8,8 +8,11 @@ description: Independently review a PR to a merge-decision standard. Lead with a
 Review is a gate, not a polish: does this belong in the repository in this shape?
 Correctness alone does not justify needless ownership duplication or machinery.
 The deliverable is an independent exact-head verdict the owner can act on, a
-complete finding list with evidence, and a net-value call: worth it, worth it with
-a change, or not worth the burden.
+complete finding list with evidence.
+
+Whether the change should exist at all is asked first and separately, by a fresh agent with
+[should-it-exist.md](should-it-exist.md) (owner 2026-12-31: a reviewer deep in the diff
+never said no). Read its verdict before starting. If there is none, return NOT_REVIEWED.
 
 Real data first (owner, 2026-11-03). For any runtime change the main evidence is a
 sweep: run the changed path at base and at head on every real deal available, in
@@ -58,10 +61,12 @@ approving. A finding that is a different defect from the PR's issue (even one th
 exposes) is reported as its own PR to open, stacked if needed, never "fix it here".
 
 State each defect's reachability beside its severity: SEEN (the trigger is in real
-data or a real run), LIKELY (ordinary inputs or workflows produce it; say which), or
+data or a real run; give the count), LIKELY (ordinary inputs or workflows produce it; say which), or
 CONTRIVED (only a hand-built input or developer-only step). A hand-built repro
 proves the code path, not that users hit it; a CONTRIVED defect is a note with a
-follow-up, never a blocker or "serious".
+follow-up, never a blocker or "serious". A LIKELY defect with no real example yet blocks only
+if it would lose data, leak something or give a wrong answer nobody would notice. A note
+is one line in the PR; new code written to answer it is an unasked change (owner 2026-12-31).
 
 Price rigor by blast radius. Runtime/customer changes get the applicable passes
 below. Docs-only changes get context and content/link verification, not a full
@@ -257,7 +262,7 @@ section 0 (existing owner, simpler shape, architecture fit). "None" needs a reas
 
 Report exact head/base, implementer and reviewer identities, executed commands and
 results, runtime readback, mutations/probes, historical method, ranked findings
-with repros, notes, omissions and net value. One row per requested PR; an unrun
+with repros, notes and omissions. One row per requested PR; an unrun
 check is unrun. Distinguish executed evidence from inspected/reused evidence.
 
 - **PASS:** independent review completed all required acceptance/QA at this head.

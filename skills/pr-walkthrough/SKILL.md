@@ -43,7 +43,7 @@ Before anything else, check the skill and find the adapter:
    change consumes, what consumes each output it produces.
 4. Read the latest independent review verdict for this head, and the orchestrator's own
    smoke output if there is one. Note which head each covers. Carry the verdict's design
-   choices and net-value call into section 2a.
+   choices, and the should-it-exist verdict (review-pr), into section 2a.
 5. Run the antipattern check below while preparing, not after writing. When a finding
    rests on behaviour, reproduce it with a throwaway script that starts nothing outside
    your sandbox. The finding then carries an observed output, not a reading of the code.
@@ -98,8 +98,9 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
 2a. **Design choices** (owner 2026-12-23): what the owner can push back on before reading
     the code. For each decision that could reasonably have gone another way: what the PR
     decided, the main alternative and what it would cost, what the reviewer thought, and
-    the question you would want the owner's view on, if any. Then the reviewer's net-value
-    call in one line. Say where you disagree with the reviewer. If the verdict has no
+    the question you would want the owner's view on, if any. First the
+    should-it-exist verdict, word for word with its case against. Say where you disagree
+    with the reviewer. If the review has no
     design choices, work them out yourself and say the reviewer gave none. "None" needs a
     reason.
 3. **What it does, step by step:** the flow in plain words, then an **ASCII diagram**.
@@ -207,7 +208,8 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
     captured evidence, generated dumps, binaries, docs), with code + skill lines first and
     measured against the project's limit; what it is stacked on, what waits on it, merge order.
 12. **Ask:** the one decision you need, if any (approve the merge, or a choice), with
-    your recommendation.
+    your recommendation. That it is already built, tested or stacked on is never a reason to
+    approve (owner 2026-12-31).
 
 An adapter may add sections; it numbers them after the section they follow (9a, 9b), so
 the numbers above stay stable.
