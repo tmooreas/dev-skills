@@ -995,6 +995,7 @@ tr.wt summary,details.dx>summary{color:var(--link);font-size:.87em}
 tr.wt details[open]>summary{margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 details.sec{margin:1em 0}details.sec>summary,tr.wt details.sec>summary{margin:0;padding:0;border:0;color:inherit;font-size:1em}
 details.sec>summary>:is(h1,h2,h3,h4,h5,h6){display:inline}
+details.ses{margin:1.5em 0}details.ses>summary>strong{font-size:1.2em}details.ses>summary{margin-bottom:.6em}
 details.qa{padding:10px 0;border-top:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 400px}
 details.qa>summary .when,details.an>summary .when{margin:0}details.qa>summary strong,.first{display:block;margin-left:1.15em}
 span.first{color:var(--soft)}details[open]>summary>.first,details:not([open])>summary>.asked{display:none}details.an{margin:.6em 0 .6em 1.15em}
@@ -1035,7 +1036,7 @@ SCRIPT = """<button id=foldfix></button><button id=folddiff></button><script>
 // Sections the user opened or closed are remembered per page, against how the page first draws them (code diffs
 // open, the rest folded). Each <details> is keyed by its summaries' text, outermost first, plus how many earlier
 // sections share that text. A numbered section is left out of the keys of what is inside it.
-const store = "open:" + location.pathname.replace(/^\\/[^/]+\\/brief$/, "/brief");  // one page, in every project's row
+const store = "open:" + location.pathname;
 let keyed = new Map();
 const label = d => [...(d.querySelector(":scope>summary")?.childNodes || [])]
   .filter(n => !n.classList?.contains("mk") && !n.classList?.contains("tag")).map(n => n.textContent).join("");
@@ -1283,8 +1284,8 @@ def answer_html(text):
 
 
 def briefs_page(project):
-    """The owner's questions and what sessions answered, each in full and open, folding to one line. It covers every
-    session; the project only says whose links the header shows."""
+    """The owner's questions and what sessions answered, by session, each in full and open, folding to one line:
+    those of one project's sessions, or without a project those of sessions that belong to none."""
     def fold(kind, head, text, body):
         first = html.escape(briefs.short(text, 160))
         return f"<details class={kind} open><summary>{head}<span class=first>{first}</span></summary>{body}</details>"
@@ -1296,13 +1297,21 @@ def briefs_page(project):
         answers = [(local(at), text, answer_html(text)) for at, text in q["answers"]]
         body = answers[0][2] if len(answers) == 1 else "".join(
             fold("an", f"<span class=when>{at}</span>", text, shown) for at, text, shown in answers)
-        return fold("qa", f'<span class=when>{q["n"]} · {answers[-1][0]} · {html.escape(q["title"])}</span>'
+        return fold("qa", f'<span class=when>{q["n"]} · {answers[-1][0]}</span>'
                           f"{full}<strong class=first>{html.escape(title)}</strong>", answers[-1][1], body)
     every = "document.querySelectorAll('details.qa').forEach(d=>d.open={})"
-    return page(project, "Brief", "<h1>Brief</h1><p>What you asked in every session in the last two weeks, and the answers, latest "
+    sessions, others = {}, 0
+    for q in BRIEFS.questions(projects_known()):
+        if q["project"] == project:
+            sessions.setdefault(q["session"], []).append(q)
+        others += q["project"] is None
+    whose = f"{html.escape(project)} sessions" if project else "sessions that belong to no project here"
+    more = f'<p><a href="/brief">{others} more</a> from sessions that belong to no project here.</p>' if project and others else ""
+    return page(project, "Brief", f"<h1>Brief</h1><p>The last two weeks in {whose}, latest "
                 f'answer first. <button class=fold onclick="{every.format("false")}">Collapse all</button> '
                 f'<button class=fold onclick="{every.format("true")}">Expand all</button></p>'
-                + "".join(map(entry, BRIEFS.questions())))
+                + "".join(fold("ses", f'<strong>{html.escape(qs[0]["title"])}</strong>', qs[0]["answers"][-1][1],
+                               "".join(map(entry, qs))) for qs in sessions.values()) + more)
 
 
 def pr_number(path):
@@ -1321,7 +1330,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["static", "htmx.min.js"]:
             return self.send(HTMX.read_text(encoding="utf-8"), kind="text/javascript; charset=utf-8")
         if parts == ["brief"]:
-            return self.send(briefs_page(next((p.parent.name for p in sorted(ROOT.glob("*/repo.txt"))), None)))
+            return self.send(briefs_page(None))
         project = parts[0]
         parts[1:2] = [kind_arg(p) for p in parts[1:2]]
         base = ROOT / project

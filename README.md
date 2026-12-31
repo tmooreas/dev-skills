@@ -98,8 +98,9 @@ and no approval): grouped, each head once, at most every 15 minutes, and held wh
 Numbered sections of a posted page (`**3. Title**` or `## 3. Title`) fold under their title. They start open, and the browser
 remembers which ones the owner closed.
 
-**Brief** (`/<project>/brief`, the same page in every project's row of links) shows the owner's questions of the last two weeks with every answer in full, latest
-answer first. Each folds to its number in its session, the time of the latest answer, the session's title, the question and
+**Brief** (`/<project>/brief`) shows what the owner asked the project's sessions in the last two weeks with every answer in
+full, by session, latest answer first. A session belongs to the project named by the folder it started in, else by the folder
+it worked in most; `/brief` has those that belong to none. Each question folds to its number, the time of its latest answer and
 the answer's first line. Messages from other agents, skill text and program-started sessions are left out. It is read from
 the transcripts Claude Code and omp write for the user the dashboard runs as, so nothing has to be posted and no hook is needed.
 

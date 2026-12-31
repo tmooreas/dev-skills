@@ -104,6 +104,17 @@ class List(unittest.TestCase):
                    {**claude(2, "assistant", "pass"), "entrypoint": "sdk-cli"})
         self.assertEqual(self.listed(), [])
 
+    def test_a_session_belongs_to_the_folder_it_started_in_else_the_one_it_worked_in_most(self):
+        def project(folder, *cwds, names=("skills", "returns")):
+            s = briefs.Session(pathlib.Path(folder) / "s.jsonl")
+            for cwd in cwds:
+                s.take({"type": "user", "cwd": cwd})
+            return s.project(names)
+        self.assertEqual(project("-code-returns", "/x/skills"), "returns")
+        self.assertEqual(project("-home", "/home", "/home", "/x/returns", "/x/skills-work", "/x/skills-work"), "skills")
+        self.assertIsNone(project("-home", "/home"))
+        self.assertEqual(project("-lanes", "/lanes", names=("agent",)), "agent")
+
     def test_the_page_shows_each_answer_in_full_and_escaped(self):
         self.write("s", owner(1, "why <b>?"), claude(2, "assistant", "**Because** of `x`.\n\nLonger part."))
         with mock.patch.object(owner_dash, "ROOT", self.home), mock.patch.object(owner_dash, "BRIEFS", self.briefs):
@@ -112,16 +123,21 @@ class List(unittest.TestCase):
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
             get = lambda path: urlopen(f"http://127.0.0.1:{server.server_port}{path}").read().decode()
-            (self.home / "p").mkdir()
-            shown = get("/p/brief")
-            self.assertIn('<a href="/p/walkthroughs/">Walkthroughs</a>', shown)
-            self.assertIn('<a href="/p/brief">Brief</a>', shown)
+            for name in ("place", "other"):
+                (self.home / name).mkdir()
+                (self.home / name / "approvals.jsonl").touch()
+                (self.home / name / "repo.txt").write_text("a/b")
+            self.assertNotIn("Because", get("/other/brief"))
+            shown = get("/place/brief")
+            self.assertIn("<details class=ses open>", shown)
+            self.assertIn('<a href="/place/walkthroughs/">Walkthroughs</a>', shown)
+            self.assertIn('<a href="/place/brief">Brief</a>', shown)
             self.assertIn("<strong class=asked>why &lt;b&gt;?</strong>", shown)
             self.assertIn("<details class=qa open>", shown)
             self.assertIn("<span class=first>Because of x.</span>", shown)
             self.assertIn("<p>Longer part.</p>", shown)
             with self.assertRaises(HTTPError) as gone:
-                get("/p/brief/s/1")
+                get("/place/brief/s/1")
             gone.exception.close()
 
 
