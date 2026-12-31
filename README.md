@@ -98,10 +98,10 @@ and no approval): grouped, each head once, at most every 15 minutes, and held wh
 Numbered sections of a posted page (`**3. Title**` or `## 3. Title`) fold under their title. They start open, and the browser
 remembers which ones the owner closed.
 
-**Brief** (`/brief`, first in the header) lists the owner's questions of the last two weeks: the question's number in its
-session, the time of the latest answer, the first line of the question and of its answers, and the session's title. A link
-opens the whole question with every answer under it. It is read from the transcripts Claude Code and omp write for the user the dashboard runs as,
-so nothing has to be posted and no hook is needed.
+**Brief** (`/<project>/brief`, the same page in every project's row of links) shows the owner's questions of the last two weeks with every answer in full, latest
+answer first. Each folds to its number in its session, the time of the latest answer, the session's title, the question and
+the answer's first line. Messages from other agents, skill text and program-started sessions are left out. It is read from
+the transcripts Claude Code and omp write for the user the dashboard runs as, so nothing has to be posted and no hook is needed.
 
 `owner-dash notice "<line>"` leaves one line for the session of every project (`--to <project>` for one): `turn` prints
 it until that session runs `owner-dash ack notice <id>`. It is for telling running sessions that a skill or tool changed

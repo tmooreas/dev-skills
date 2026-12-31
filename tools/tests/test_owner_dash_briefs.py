@@ -69,6 +69,17 @@ class List(unittest.TestCase):
         self.assertEqual(self.listed(), [(1, ["do #7", "also #9"], ["#7 is done."])])
         self.assertEqual([briefs.short(t, 99) for t in ("#7 is done.", "## **Done**", "- `a` b")], ["#7 is done.", "Done", "a b"])
 
+    def test_words_from_other_agents_and_skills_are_not_the_owners(self):
+        queued = {"type": "queue-operation", "operation": "enqueue", "timestamp": f"{NOW}02.000Z"}
+        self.write("s", owner(1, "Tool loaded.\n\n\nTool loaded.\n\ncheck it"), claude(2, "assistant", "Checking."),
+                   {**queued, "content": "Another Claude session sent a message:\n<agent-message>done</agent-message>"},
+                   owner(3, "Base directory for this skill: /x"),
+                   owner(4, '<system-reminder id="1">Another Claude session sent a message</system-reminder>'),
+                   claude(5, "assistant", "It passed."), owner(6, "<pasted_content>log</pasted_content>"),
+                   claude(7, "assistant", "Read it."))
+        self.assertEqual(self.listed(), [(2, ["<pasted_content>log</pasted_content>"], ["Read it."]),
+                                         (1, ["check it"], ["Checking.", "It passed."])])
+
     def test_only_what_was_added_is_read_and_a_half_written_line_waits(self):
         path = self.write("s", owner(1, "first"), claude(2, "assistant", "One."))
         self.assertEqual(len(self.listed()), 1)
@@ -93,7 +104,7 @@ class List(unittest.TestCase):
                    {**claude(2, "assistant", "pass"), "entrypoint": "sdk-cli"})
         self.assertEqual(self.listed(), [])
 
-    def test_the_page_lists_and_opens_them_escaped(self):
+    def test_the_page_shows_each_answer_in_full_and_escaped(self):
         self.write("s", owner(1, "why <b>?"), claude(2, "assistant", "**Because** of `x`.\n\nLonger part."))
         with mock.patch.object(owner_dash, "ROOT", self.home), mock.patch.object(owner_dash, "BRIEFS", self.briefs):
             server = ThreadingHTTPServer(("127.0.0.1", 0), owner_dash.Handler)
@@ -101,13 +112,16 @@ class List(unittest.TestCase):
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
             get = lambda path: urlopen(f"http://127.0.0.1:{server.server_port}{path}").read().decode()
-            listing = get("/brief")
-            self.assertIn("why &lt;b&gt;?", listing)
-            self.assertIn('<a href="/brief/s/1#a1">Because of x.</a>', listing)
-            self.assertNotIn("Longer part.", listing)
-            self.assertIn("Longer part.", get("/brief/s/1"))
+            (self.home / "p").mkdir()
+            shown = get("/p/brief")
+            self.assertIn('<a href="/p/walkthroughs/">Walkthroughs</a>', shown)
+            self.assertIn('<a href="/p/brief">Brief</a>', shown)
+            self.assertIn("<strong class=asked>why &lt;b&gt;?</strong>", shown)
+            self.assertIn("<details class=qa open>", shown)
+            self.assertIn("<span class=first>Because of x.</span>", shown)
+            self.assertIn("<p>Longer part.</p>", shown)
             with self.assertRaises(HTTPError) as gone:
-                get("/brief/s/9")
+                get("/p/brief/s/1")
             gone.exception.close()
 
 
