@@ -19,40 +19,40 @@ NAMES = {"load_rows", "save_rows", "Row", "LIMIT"}
 class Explained(unittest.TestCase):
     def test_paths_and_literals_in_code_spans_are_not_counted_as_names(self):
         md = '- `LIMIT` (`pkg/rows.py`:19): `"confirm"` is removed from the allowed keys.'
-        self.assertTrue(owner_dash.explained("LIMIT", md, NAMES))
+        self.assertIn("LIMIT", owner_dash.explained(md, NAMES))
 
     def test_a_sentence_about_the_name_explains_it(self):
-        self.assertTrue(owner_dash.explained("load_rows", "`load_rows` reads the sheet and returns one row per deal.", NAMES))
+        self.assertIn("load_rows", owner_dash.explained("`load_rows` reads the sheet and returns one row per deal.", NAMES))
 
     def test_a_run_of_names_does_not(self):
-        self.assertFalse(owner_dash.explained("load_rows", "Also touched: `load_rows`, `save_rows`, `Row`, `LIMIT`.", NAMES))
+        self.assertNotIn("load_rows", owner_dash.explained("Also touched: `load_rows`, `save_rows`, `Row`, `LIMIT`.", NAMES))
 
     def test_a_bulleted_run_of_names_does_not(self):
-        self.assertFalse(owner_dash.explained("load_rows", "Changed:\n\n- `load_rows`\n- `save_rows`\n", NAMES))
+        self.assertNotIn("load_rows", owner_dash.explained("Changed:\n\n- `load_rows`\n- `save_rows`\n", NAMES))
 
     def test_a_heading_item_is_read_with_what_is_nested_under_it(self):
         md = "- `load_rows` (`pkg/rows.py:12`), new:\n  - reads the sheet and refuses a row with a blank id\n"
-        self.assertTrue(owner_dash.explained("load_rows", md, NAMES))
+        self.assertIn("load_rows", owner_dash.explained(md, NAMES))
 
     def test_names_nested_under_a_heading_item_are_still_a_run_of_names(self):
-        self.assertFalse(owner_dash.explained("load_rows", "- Changed:\n  - `load_rows`\n  - `save_rows`\n", NAMES))
+        self.assertNotIn("load_rows", owner_dash.explained("- Changed:\n  - `load_rows`\n  - `save_rows`\n", NAMES))
 
     def test_several_names_explained_together_are_explained(self):
         md = "- `load_rows`, `save_rows`, `Row`, `LIMIT` (`:33-47`): the four pieces the sheet reader is built from."
-        self.assertTrue(owner_dash.explained("Row", md, NAMES))
+        self.assertIn("Row", owner_dash.explained(md, NAMES))
 
     def test_one_explaining_mention_is_enough(self):
         md = "Touched: `load_rows`, `save_rows`.\n\n`load_rows` now refuses a row with a blank id.\n"
-        self.assertTrue(owner_dash.explained("load_rows", md, NAMES))
+        self.assertIn("load_rows", owner_dash.explained(md, NAMES))
 
     def test_a_table_row_with_text_explains_it(self):
-        self.assertTrue(owner_dash.explained("load_rows", "| `load_rows` | reads the sheet into typed rows |", NAMES))
+        self.assertIn("load_rows", owner_dash.explained("| `load_rows` | reads the sheet into typed rows |", NAMES))
 
     def test_a_name_only_in_fenced_code_is_not_explained(self):
-        self.assertFalse(owner_dash.explained("load_rows", "```\nload_rows(path)\n```\n", NAMES))
+        self.assertNotIn("load_rows", owner_dash.explained("```\nload_rows(path)\n```\n", NAMES))
 
     def test_a_name_absent_is_not_explained(self):
-        self.assertFalse(owner_dash.explained("load_rows", "`save_rows` writes the sheet back to disk.", NAMES))
+        self.assertNotIn("load_rows", owner_dash.explained("`save_rows` writes the sheet back to disk.", NAMES))
 
 
 class WhyDeclared(unittest.TestCase):
