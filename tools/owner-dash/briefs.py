@@ -7,10 +7,11 @@ import time
 from pathlib import Path
 
 RECENT = 14 * 86400
-NOT_OWNER = re.compile(r"\s*(<|Caveat: The messages below|\[Request interrupted|This session is being continued|owner-dash:|Tool loaded\.$)")
+NOT_OWNER = re.compile(r"\s*(<(?!pasted_content)|Caveat: The messages below|\[Request interrupted|This session is being continued|owner-dash:|Another Claude session sent a message|Base directory for this skill:)")
+LOADED = re.compile(r"\A(\s*Tool loaded\.(?=\s|\Z))+")
 # Claude Code hands over a message typed mid-turn inside this wrapper; only the middle is the owner's.
 MID_TURN = re.compile(r"\AThe user sent a new message while you were working:\n(.*?)(\n\nThis is how Claude Code surfaces.*)?\Z", re.S)
-REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
+REMINDER = re.compile(r"<system-reminder[^>]*>.*?</system-reminder>", re.S)
 
 
 def text_of(content):
@@ -32,7 +33,7 @@ def owner_text(d):
         return None
     else:
         text = text_of(message.get("content"))
-    text = REMINDER.sub("", text).strip()
+    text = LOADED.sub("", REMINDER.sub("", text)).strip()
     text = MID_TURN.sub(r"\1", text).strip()
     return text if text and not NOT_OWNER.match(text) else None
 

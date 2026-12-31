@@ -24,6 +24,7 @@ Run through bin/owner-dash, which provides its venv.
 """
 import argparse
 import ast
+import functools
 import hashlib
 import difflib
 import html
@@ -33,6 +34,7 @@ import mimetypes
 import shutil
 import subprocess
 import sys
+import threading
 from urllib.parse import parse_qs, quote, unquote
 from urllib.request import urlopen
 import time
@@ -991,6 +993,10 @@ tr.wt summary,details.dx>summary{color:var(--link);font-size:.87em}
 tr.wt details[open]>summary{margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 details.sec{margin:1em 0}details.sec>summary,tr.wt details.sec>summary{margin:0;padding:0;border:0;color:inherit;font-size:1em}
 details.sec>summary>:is(h1,h2,h3,h4,h5,h6){display:inline}
+details.qa{padding:10px 0;border-top:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 400px}
+details.qa>summary .when,details.an>summary .when{margin:0}details.qa>summary strong,.first{display:block;margin-left:1.15em}
+span.first{color:var(--soft)}details[open]>summary>.first,details:not([open])>summary>.asked{display:none}details.an{margin:.6em 0 .6em 1.15em}
+.asked{white-space:pre-wrap}
 details.dx{margin:4px 0 10px}details.dx[open]{padding-left:10px;border-left:2px solid var(--line)}
 button{font:inherit}
 button.fold,form.ap button,#foldfix,#folddiff{padding:4px 12px;border:1px solid var(--line);border-radius:4px;
@@ -1027,7 +1033,7 @@ SCRIPT = """<button id=foldfix></button><button id=folddiff></button><script>
 // Sections the user opened or closed are remembered per page, against how the page first draws them (code diffs
 // open, the rest folded). Each <details> is keyed by its summaries' text, outermost first, plus how many earlier
 // sections share that text. A numbered section is left out of the keys of what is inside it.
-const store = "open:" + location.pathname;
+const store = "open:" + location.pathname.replace(/^\\/[^/]+\\/brief$/, "/brief");  // one page, in every project's row
 let keyed = new Map();
 const label = d => [...(d.querySelector(":scope>summary")?.childNodes || [])]
   .filter(n => !n.classList?.contains("mk") && !n.classList?.contains("tag")).map(n => n.textContent).join("");
@@ -1256,9 +1262,9 @@ def page(project, title, body):
     nav = "".join(f'<a href="/{p.name}/">{html.escape(p.name)}</a>' for p in sorted(ROOT.glob("*/")) if p.is_dir())
     sub = "" if not project else (f'<nav><a href="/{project}/">Matrix</a><a href="/{project}/walkthroughs/">Walkthroughs</a>'
                                   f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/proposals/">Proposals</a>'
-                                  f'<a href="/{project}/reports/">Reports</a></nav>')
+                                  f'<a href="/{project}/reports/">Reports</a><a href="/{project}/brief">Brief</a></nav>')
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title>{STYLE}"
-            f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj><a href="/brief">Brief</a>{nav}</nav>{sub}'
+            f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj>{nav}</nav>{sub}'
             f'<button id=theme title="Switch between light and dark">light / dark</button></header>{body}{SCRIPT}')
 
 
@@ -1269,29 +1275,32 @@ def local(at):
     return datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone().strftime("%m-%d %H:%M")
 
 
-def briefs_page(parts):
-    """/brief lists the owner's questions and what sessions answered; /brief/<session>/<n> is one of them in full."""
-    questions = BRIEFS.questions()
-    if len(parts) == 3:
-        for q in questions:
-            if [q["session"], str(q["n"])] == parts[1:]:
-                asked = html.escape("\n\n".join(q["asked"]))
-                return page(None, briefs.short(q["asked"][0], 60),
-                            f'<p class=when>{html.escape(q["title"])} · {q["n"]}</p>'
-                            f'<blockquote style="white-space:pre-wrap">{asked}</blockquote>'
-                            + "".join(f'<h3 id=a{k}>{local(at)}</h3>{render(text)}' for k, (at, text) in enumerate(q["answers"], 1)))
-        return None
+@functools.lru_cache(maxsize=4096)
+def answer_html(text):
+    return render(text)
 
-    def answers(q):
-        lines = [f'<a href="/brief/{quote(q["session"])}/{q["n"]}#a{k}">{html.escape(briefs.short(text, 160))}</a>'
-                 for k, (_, text) in enumerate(q["answers"], 1)]
-        return "<br>".join(lines if len(lines) < 4 else [lines[0], f"{len(lines) - 2} more", lines[-1]])
-    rows = "".join(
-        f'<tr><td>{q["n"]}<td class=when>{local(q["answers"][-1][0])}'
-        f'<td>{html.escape(briefs.short(" / ".join(q["asked"]), 200))}<td>{answers(q)}<td>{html.escape(q["title"])}</tr>'
-        for q in questions)
-    return page(None, "Brief", "<h1>Brief</h1><p>What you asked in the last two weeks and what each session answered, "
-                "latest answer first.</p><table><tr><th>#<th>When<th>You asked<th>Answers<th>Session</tr>" + rows + "</table>")
+
+def briefs_page(project):
+    """The owner's questions and what sessions answered, each in full and open, folding to one line. It covers every
+    session; the project only says whose links the header shows."""
+    def fold(kind, head, text, body):
+        first = html.escape(briefs.short(text, 160))
+        return f"<details class={kind} open><summary>{head}<span class=first>{first}</span></summary>{body}</details>"
+
+    def entry(q):
+        asked = "\n\n".join(q["asked"])
+        title = briefs.short(" / ".join(q["asked"]), 160) or asked
+        full = f"<strong class=asked>{html.escape(asked)}</strong>"
+        answers = [(local(at), text, answer_html(text)) for at, text in q["answers"]]
+        body = answers[0][2] if len(answers) == 1 else "".join(
+            fold("an", f"<span class=when>{at}</span>", text, shown) for at, text, shown in answers)
+        return fold("qa", f'<span class=when>{q["n"]} · {answers[-1][0]} · {html.escape(q["title"])}</span>'
+                          f"{full}<strong class=first>{html.escape(title)}</strong>", answers[-1][1], body)
+    every = "document.querySelectorAll('details.qa').forEach(d=>d.open={})"
+    return page(project, "Brief", "<h1>Brief</h1><p>What you asked in every session in the last two weeks, and the answers, latest "
+                f'answer first. <button class=fold onclick="{every.format("false")}">Collapse all</button> '
+                f'<button class=fold onclick="{every.format("true")}">Expand all</button></p>'
+                + "".join(map(entry, BRIEFS.questions())))
 
 
 def pr_number(path):
@@ -1309,9 +1318,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(page(None, "owner-dash", "<p>Pick a project above.</p>"))
         if parts == ["static", "htmx.min.js"]:
             return self.send(HTMX.read_text(encoding="utf-8"), kind="text/javascript; charset=utf-8")
-        if parts[0] == "brief":
-            found = briefs_page(parts)
-            return self.send(found or page(None, "Not found", "<p>Not found.</p>"), 200 if found else 404)
+        if parts == ["brief"]:
+            return self.send(briefs_page(next((p.parent.name for p in sorted(ROOT.glob("*/repo.txt"))), None)))
         project = parts[0]
         parts[1:2] = [kind_arg(p) for p in parts[1:2]]
         base = ROOT / project
@@ -1319,6 +1327,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(page(None, "Not found", "<p>No such project.</p>"), 404)
         if len(parts) == 1:
             return self.send(page(project, f"{project} matrix", live(project, base)))
+        if parts[1:] == ["brief"]:
+            return self.send(briefs_page(project))
         if parts[1] == "live":
             query = parse_qs(self.path.partition("?")[2])
             if query.get("since") == [stamp(base)]:
@@ -1411,6 +1421,7 @@ def serve(args):
     ROOT.mkdir(parents=True, exist_ok=True)
     (ROOT / "serve.json").write_text(json.dumps({"port": args.port}), encoding="utf-8")
     print(f"owner-dash: serving {ROOT} on http://localhost:{args.port}", flush=True)
+    threading.Thread(target=briefs_page, args=(None,), daemon=True).start()  # the first read takes seconds
     ThreadingHTTPServer(("0.0.0.0", args.port), Handler).serve_forever()
 
 
