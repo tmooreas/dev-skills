@@ -783,10 +783,31 @@ def file_url(item):
     return f"/{project}/{item.parent.parent.name}/{quote(item.parent.name)}/{quote(item.name)}"
 
 
+PICTURES = {"image/png", "image/jpeg", "image/gif", "image/webp"}
+
+
+def picture(item):
+    return mimetypes.guess_type(item.name)[0] in PICTURES
+
+
 def link_files(path, body):
+    """Point the page at its attached files, and show every attached picture: where the text shows it, else below the
+    paragraph, list item or table that first links it, else on top."""
+    places, top = [], ""
+    for a in attachments(path):
+        if picture(a) and f'src="{a.name}"' not in body:
+            shown = f'<p><a href="{file_url(a)}"><img src="{file_url(a)}" alt="{html.escape(a.name)}"></a></p>'
+            at = body.find(f'href="{a.name}"')
+            end = re.compile(r"</p>|</table>|(?=</li>)").search(body, at) if at >= 0 else None
+            if end:
+                places.append((end.end(), at, shown))
+            else:
+                top += shown
+    for end, _, shown in sorted(places, reverse=True):
+        body = body[:end] + shown + body[end:]
     for a in attachments(path):
         body = body.replace(f'href="{a.name}"', f'href="{file_url(a)}"').replace(f'src="{a.name}"', f'src="{file_url(a)}"')
-    return body
+    return top + body
 
 
 def version(path):
@@ -1419,7 +1440,7 @@ class Handler(BaseHTTPRequestHandler):
         data = path.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", mimetypes.guess_type(path.name)[0] or "application/octet-stream")
-        self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
+        self.send_header("Content-Disposition", f'{"inline" if picture(path) else "attachment"}; filename="{path.name}"')
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
