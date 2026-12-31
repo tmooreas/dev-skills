@@ -520,23 +520,25 @@ def blocks(md):
     return out + ([" ".join(current)] if current else [])
 
 
-def explained(name, md, names):
-    """A name is explained by a paragraph, list item or table row that says something about it: at least three
-    words of text outside code spans, and at least one for each touched name it holds. A run of names is not an
-    explanation (owner 2026-12-15)."""
+def explained(md, names):
+    """The names a paragraph, list item or table row says something about: at least three words of text outside
+    code spans, and at least one for each touched name it holds. A run of names is not an explanation (owner
+    2026-12-15). Each block is searched once for all names; once per name took over a minute on a big PR."""
+    out = set()
     for block in blocks(md):
-        held = [n for n in names if re.search(rf"\b{re.escape(n)}\b", block)]
+        held = {n for n in names if n in block and re.search(rf"\b{re.escape(n)}\b", block)}
         words = re.findall(r"[A-Za-z]{2,}", re.sub(r"`[^`]*`", " ", block))
-        if name in held and len(words) >= max(3, len(held)):
-            return True
-    return False
+        if len(words) >= max(3, len(held)):
+            out |= held
+    return out
 
 
 def unnamed(md, files):
     """Touched names not explained where they must be: code in section 4, tests anywhere."""
-    how, found = section(md, 4), units(files)
+    found = units(files)
     names = {n for _, n in found}
-    return [(p, n) for p, n in found if not explained(n, md if is_test(p) else how, names)]
+    anywhere, how = explained(md, names), explained(section(md, 4), names)
+    return [(p, n) for p, n in found if n not in (anywhere if is_test(p) else how)]
 
 
 def added_lines(f):
