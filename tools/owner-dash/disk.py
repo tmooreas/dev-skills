@@ -48,8 +48,10 @@ def warning(state, away):
 
 
 def measure(out):
-    """Write each item of every ~/scratch with its size and the latest change to anything inside it. Takes minutes."""
-    roots = [str(p) for p in HOMES.glob("*/scratch")]
+    """Write each item of every ~/scratch, and of the temp folder in it, with its size and the latest change to anything
+    inside it. Takes minutes. The temp folder is always in use, so its items are measured one by one, and first: du
+    counts a file once, under the first folder given."""
+    roots = [str(p) for p in (*HOMES.glob("*/scratch/tmp"), *HOMES.glob("*/scratch"))]
     if not roots:
         return
     found = subprocess.run(["nice", "-n", "19", "du", "-axk0", "--max-depth=1", "--time", "--time-style=+%s", *roots],

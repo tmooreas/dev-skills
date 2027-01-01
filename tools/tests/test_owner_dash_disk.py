@@ -90,6 +90,12 @@ class Leftovers(unittest.TestCase):
         rows, _, count = disk.leftovers(self.out)
         self.assertEqual(([r["path"] for r in rows], count), ([big, small], 1))
 
+    def test_old_items_in_a_busy_temp_folder_are_listed_on_their_own(self):
+        old = self.item("tmp/old", 5, 30)
+        self.item("tmp/new", 5, 1)
+        disk.measure(self.out)
+        self.assertEqual([r["path"] for r in disk.leftovers(self.out)[0]], [old])
+
     def test_an_item_removed_since_the_measurement_is_not_listed(self):
         gone = pathlib.Path(self.item("gone", 5, 30))
         disk.measure(self.out)
