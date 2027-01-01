@@ -16,7 +16,7 @@ class Warning(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.c, self.state = pathlib.Path(tmp.name), {}
+        self.c, self.state, self.away = pathlib.Path(tmp.name), {}, False
         for patch in (mock.patch.object(disk, "WINDOWS", self.c),
                       mock.patch.object(disk.shutil, "disk_usage", lambda path: SimpleNamespace(
                           free=self.gb * disk.GB, used=40 * disk.GB))):
@@ -26,7 +26,7 @@ class Warning(unittest.TestCase):
     def told(self, *sizes):
         found = []
         for self.gb in sizes:
-            found.append(disk.warning(self.state))
+            found.append(disk.warning(self.state, lambda: self.away))
         return found
 
     def wsl_file(self, name, gb):
@@ -36,8 +36,15 @@ class Warning(unittest.TestCase):
             out.truncate(gb * disk.GB)
 
     def test_each_level_is_told_once_on_the_way_down(self):
-        self.assertEqual(self.told(51, 49, 48, 19, 18),
-                         [None, "C: has 49 GB free.", None, "C: has 19 GB free.", None])
+        self.assertEqual(self.told(51, 49, 48, 19, 18, 4),
+                         [None, "C: has 49 GB free.", None, "C: has 19 GB free.", None, "C: has 4 GB free."])
+
+    def test_a_warning_waits_for_the_owner_to_come_back(self):
+        self.away = True
+        self.assertEqual(self.told(49, 48), [None, None])
+        self.away = False
+        self.state["next"] = 0  # a minute later
+        self.assertEqual(self.told(48), ["C: has 48 GB free."])
 
     def test_hovering_at_a_level_stays_quiet_and_a_real_recovery_rearms_it(self):
         self.assertEqual(self.told(49, 51, 49), ["C: has 49 GB free.", None, None])

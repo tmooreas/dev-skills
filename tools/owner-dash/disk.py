@@ -10,7 +10,7 @@ from pathlib import Path
 WINDOWS = Path("/mnt/c")
 WSL_FILES = "Users/*/AppData/Local/wsl/*/ext4.vhdx"
 GB = 2**30
-LEVELS, REARM = (50, 20), 10
+LEVELS, REARM, AWAY_EVERY = (50, 20, 5), 10, 60
 HOMES, DAY = Path("/home"), 86400
 OLD_DAYS, LISTED_GB = 14, 0.1
 
@@ -25,9 +25,9 @@ def returnable():
     return max(0, files[0].stat().st_size - shutil.disk_usage("/").used) / GB if len(files) == 1 else None
 
 
-def warning(state):
+def warning(state, away):
     """The line to show when C: first falls below a level, else None. A level is told again only after C: has risen
-    REARM GB above it. Nothing off WSL."""
+    REARM GB above it. While `away()` it is held, asked at most every AWAY_EVERY seconds. Nothing off WSL."""
     if not WINDOWS.is_dir():
         return None
     now = free()
@@ -36,6 +36,11 @@ def warning(state):
         state["told"] = below
         return None
     if below >= told:
+        return None
+    if time.time() < state.get("next", 0):
+        return None
+    if away():
+        state["next"] = time.time() + AWAY_EVERY
         return None
     state["told"] = below
     back = returnable()

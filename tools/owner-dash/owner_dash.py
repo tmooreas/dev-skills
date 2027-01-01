@@ -1351,8 +1351,8 @@ def disk_page(project):
     table = "".join(f'<tr><td>{r["gb"]:.1f} GB</td><td>{(time.time() - r["changed"]) / disk.DAY:.0f} days ago</td>'
                     f'<td>{html.escape(r["path"])}</td><td>{"yes" if (Path(r["path"]) / ".git").exists() else ""}</td></tr>' for r in rows)
     return page(project, "Disk", f"<h1>Disk</h1>{space}<h2>Old scratch: {sum(r['gb'] for r in rows) + small:.0f} GB</h2>"
-                f"<p>Nothing inside these changed for {disk.OLD_DAYS} days. Measured {time.strftime('%m-%d %H:%M', time.localtime(out.stat().st_mtime))}. "
-                "Nothing is deleted from here: tell a session which ones can go.</p>"
+                f"<p>Nothing inside these changed for {disk.OLD_DAYS} days, which does not mean nobody needs them. Measured {time.strftime('%m-%d %H:%M', time.localtime(out.stat().st_mtime))}. "
+                "Nothing is deleted from here: tell a session which ones can go, and it checks each for unsaved work first.</p>"
                 f"<table><tr><th>Size</th><th>Last change</th><th>Folder</th><th>Git checkout</th></tr>{table}</table>"
                 f"<p>And {count} smaller ones, {small:.0f} GB together.</p>")
 
@@ -1635,7 +1635,7 @@ def watch(args):
             print(f"owner-dash: could not announce the PRs ready to approve: {error}", flush=True)
         try:
             disk.measure_daily(ROOT / "scratch.json", space)
-            if low := disk.warning(space):
+            if low := disk.warning(space, owner_idle):
                 print(f"owner-dash: {low}", flush=True)
                 notify(low)
         except (OSError, subprocess.SubprocessError) as error:
