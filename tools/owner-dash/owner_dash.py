@@ -1287,7 +1287,8 @@ def page(project, title, body):
     nav = "".join(f'<a href="/{p.name}/">{html.escape(p.name)}</a>' for p in sorted(ROOT.glob("*/")) if p.is_dir())
     sub = "" if not project else (f'<nav><a href="/{project}/">Matrix</a><a href="/{project}/walkthroughs/">Walkthroughs</a>'
                                   f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/proposals/">Proposals</a>'
-                                  f'<a href="/{project}/reports/">Reports</a><a href="/{project}/brief">Brief</a></nav>')
+                                  f'<a href="/{project}/reports/">Reports</a><a href="/{project}/brief">Brief</a>'
+                                  f'<a href="/{project}/disk">Disk</a></nav>')
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title>{STYLE}"
             f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj>{nav}</nav>{sub}'
             f'<button id=theme title="Switch between light and dark">light / dark</button></header>{body}{SCRIPT}')
@@ -1336,6 +1337,26 @@ def briefs_page(project):
                                "".join(map(entry, qs))) for qs in sessions.values()) + more)
 
 
+def disk_page(project):
+    """Free space, and the old scratch of everyone on this machine for the owner to choose from. Deletes nothing."""
+    space = ""
+    if disk.WINDOWS.is_dir():
+        back = disk.returnable()
+        space = f"<p>C: has {disk.free():.0f} GB free." + (
+            f" Compacting WSL would give back about {back:.0f} GB, and whatever is deleted below first." if back else "") + "</p>"
+    out = ROOT / "scratch.json"
+    if not out.is_file():
+        return page(project, "Disk", f"<h1>Disk</h1>{space}<p>Scratch has not been measured yet. It is measured once a day.</p>")
+    rows, small, count = disk.leftovers(out)
+    table = "".join(f'<tr><td>{r["gb"]:.1f} GB</td><td>{(time.time() - r["changed"]) / disk.DAY:.0f} days ago</td>'
+                    f'<td>{html.escape(r["path"])}</td><td>{"yes" if (Path(r["path"]) / ".git").exists() else ""}</td></tr>' for r in rows)
+    return page(project, "Disk", f"<h1>Disk</h1>{space}<h2>Old scratch: {sum(r['gb'] for r in rows) + small:.0f} GB</h2>"
+                f"<p>Nothing inside these changed for {disk.OLD_DAYS} days. Measured {time.strftime('%m-%d %H:%M', time.localtime(out.stat().st_mtime))}. "
+                "Nothing is deleted from here: tell a session which ones can go.</p>"
+                f"<table><tr><th>Size</th><th>Last change</th><th>Folder</th><th>Git checkout</th></tr>{table}</table>"
+                f"<p>And {count} smaller ones, {small:.0f} GB together.</p>")
+
+
 def pr_number(path):
     return int(re.sub(r"\D", "", path.stem) or 0)
 
@@ -1362,6 +1383,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(page(project, f"{project} matrix", live(project, base)))
         if parts[1:] == ["brief"]:
             return self.send(briefs_page(project))
+        if parts[1:] == ["disk"]:
+            return self.send(disk_page(project))
         if parts[1] == "live":
             query = parse_qs(self.path.partition("?")[2])
             if query.get("since") == [stamp(base)]:
@@ -1611,6 +1634,7 @@ def watch(args):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"owner-dash: could not announce the PRs ready to approve: {error}", flush=True)
         try:
+            disk.measure_daily(ROOT / "scratch.json", space)
             if low := disk.warning(space):
                 print(f"owner-dash: {low}", flush=True)
                 notify(low)

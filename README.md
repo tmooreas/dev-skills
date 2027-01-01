@@ -96,7 +96,9 @@ and no approval): grouped, each head once, at most every 15 minutes, and held wh
 `owner-dash ack pr|proposal <N|name>` clears an inbox approval once acted on.
 
 It also shows a toast when C: falls below 50 GB free, and again below 20, with what compacting WSL's disk file would
-give back (deleting files inside WSL does not shrink that file).
+give back (deleting files inside WSL does not shrink that file). **Disk** (`/<project>/disk`) shows the same numbers and every
+`~/scratch` item on the machine with nothing changed inside for 14 days, biggest first, measured once a day by the watcher.
+It deletes nothing; the owner tells a session what can go.
 
 Numbered sections of a posted page (`**3. Title**` or `## 3. Title`) fold under their title. They start open, and the browser
 remembers which ones the owner closed.

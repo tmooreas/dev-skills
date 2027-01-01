@@ -1,7 +1,9 @@
-"""Tests for the low-space warning: when it speaks, and what it says. Only the disk sizes are stood in for."""
+"""Tests for the low-space warning (only the disk sizes are stood in for) and the old-scratch list (real folders)."""
+import os
 import pathlib
 import sys
 import tempfile
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -52,6 +54,40 @@ class Warning(unittest.TestCase):
     def test_nothing_off_wsl(self):
         with mock.patch.object(disk, "WINDOWS", self.c / "absent"):
             self.assertEqual(self.told(1), [None])
+
+
+class Leftovers(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home, self.out = pathlib.Path(tmp.name), pathlib.Path(tmp.name) / "scratch.json"
+        for name, value in (("HOMES", self.home), ("LISTED_GB", 0.001)):
+            patch = mock.patch.object(disk, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def item(self, name, mb, days, inside_days=None):
+        folder = self.home / "me" / "scratch" / name
+        (folder / "deep").mkdir(parents=True)
+        (folder / "deep" / "f").write_bytes(b"x" * mb * 2**20)
+        for path in (folder / "deep" / "f", folder / "deep", folder):
+            at = time.time() - 86400 * (inside_days if inside_days is not None and path.name == "f" else days)
+            os.utime(path, (at, at))
+        return str(folder)
+
+    def test_old_items_biggest_first_and_one_recent_file_deep_inside_keeps_a_folder_off_the_list(self):
+        small, big = self.item("small one", 2, 20), self.item("big", 5, 30)
+        self.item("in use", 5, 30, inside_days=1)
+        self.item("tiny", 0, 30)
+        disk.measure(self.out)
+        rows, _, count = disk.leftovers(self.out)
+        self.assertEqual(([r["path"] for r in rows], count), ([big, small], 1))
+
+    def test_an_item_removed_since_the_measurement_is_not_listed(self):
+        gone = pathlib.Path(self.item("gone", 5, 30))
+        disk.measure(self.out)
+        gone.rename(self.home / "elsewhere")
+        self.assertEqual(disk.leftovers(self.out)[0], [])
 
 
 if __name__ == "__main__":
