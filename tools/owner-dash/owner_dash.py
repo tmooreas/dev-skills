@@ -50,6 +50,7 @@ from pygments.lexers import PythonLexer
 from pygments.token import STANDARD_TYPES
 
 import briefs
+import disk
 import merge_gate
 
 ROOT = Path(environ.get("OWNER_DASH_DIR", Path.home() / ".local/share/owner-dash"))
@@ -1593,7 +1594,7 @@ def watch(args):
     """Copy each project's new approval rows into its inbox.jsonl until acked, and wake the session when one waits. A
     per-project cursor survives restarts; `put` starts a new project's cursor, and a project seen for the first time
     without one starts at its current end, so history is not replayed. Chat approvals are recorded by the orchestrator itself and are skipped."""
-    woken, state = [], {}
+    woken, state, space = [], {}, {}
     while True:
         for log in ROOT.glob("*/approvals.jsonl"):
             lines, cursor = log.read_text(encoding="utf-8").splitlines(), log.with_name("watch.cursor")
@@ -1609,6 +1610,12 @@ def watch(args):
             announce(state)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"owner-dash: could not announce the PRs ready to approve: {error}", flush=True)
+        try:
+            if low := disk.warning(space):
+                print(f"owner-dash: {low}", flush=True)
+                notify(low)
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"owner-dash: could not check C: for space: {error}", flush=True)
         for failed in [p for p in woken if p.poll()]:
             what = f"the session resume failed (exit {failed.returncode}); see */wake.log and start the session by hand"
             print(f"owner-dash: {what}", flush=True)
