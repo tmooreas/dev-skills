@@ -232,7 +232,8 @@ box that crashed out of memory on 2026-10-08).
   RAM-disk /tmp; cap test workers.
 - **A lane leaves nothing behind** (owner 2027-01-01: hundreds of finished lanes' checkouts were left).
   When its PR merges or closes, the orchestrator removes the checkouts, environments and
-  scratch the lane made, and only those: the ledger row names them. Before removing one:
+  scratch the lane made, its files under `TMPDIR` included, and only those: the ledger row
+  names them. Before removing one:
   - after `git fetch --prune`, `git status --short --ignored`, `git stash list` and
     `git log HEAD --not --remotes` (`--branches HEAD` for a full clone, which takes every
     branch with it) show nothing that exists only there; caches do not count. Otherwise
