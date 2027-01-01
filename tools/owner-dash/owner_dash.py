@@ -1611,7 +1611,7 @@ def watch(args):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"owner-dash: could not announce the PRs ready to approve: {error}", flush=True)
         try:
-            if low := disk.warning(space):
+            if low := disk.warning(space, owner_idle):
                 print(f"owner-dash: {low}", flush=True)
                 notify(low)
         except (OSError, subprocess.SubprocessError) as error:

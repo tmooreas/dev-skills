@@ -95,7 +95,7 @@ The watcher also shows one Windows toast when PRs become ready to approve (a mat
 and no approval): grouped, each head once, at most every 15 minutes, and held while `owner-presence` says the owner is away.
 `owner-dash ack pr|proposal <N|name>` clears an inbox approval once acted on.
 
-It also shows a toast when C: falls below 50 GB free, and again below 20, with what compacting WSL's disk file would
+It also shows a toast when C: falls below 50 GB free, again below 20 and below 5 (held while the owner is away), with what compacting WSL's disk file would
 give back (deleting files inside WSL does not shrink that file).
 
 Numbered sections of a posted page (`**3. Title**` or `## 3. Title`) fold under their title. They start open, and the browser
