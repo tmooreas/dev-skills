@@ -1343,7 +1343,7 @@ def disk_page(project):
     if disk.WINDOWS.is_dir():
         back = disk.returnable()
         space = f"<p>C: has {disk.free():.0f} GB free." + (
-            f" Compacting WSL would give back about {back:.0f} GB, and whatever is deleted below first." if back else "") + "</p>"
+            f" Compacting WSL would give back about {back:.0f} GB, plus anything deleted from the list below." if back else "") + "</p>"
     out = ROOT / "scratch.json"
     if not out.is_file():
         return page(project, "Disk", f"<h1>Disk</h1>{space}<p>Scratch has not been measured yet. It is measured once a day.</p>")
