@@ -74,7 +74,7 @@ Unsigned ownership stays unsigned; label transcript linkage as inference.
 
 Maintain one local per-repository/task ledger with:
 - task/PR, purpose, dependencies, implementer and independent reviewer identities;
-- checkout/worktree, base and exact 40-hex head, model/runtime and role;
+- checkout/worktree and scratch folders, base and exact 40-hex head, model/runtime and role;
 - requested permissions, bounds, active job handles and completion state;
 - review verdict/head/source, evidence paths, commands/results, CI head and
   required-check outcomes, conflicts and outstanding proof;
@@ -230,6 +230,14 @@ box that crashed out of memory on 2026-10-08).
   contract says why).
 - Temp files and worktrees go under a disk-backed scratch directory (`TMPDIR`), never a
   RAM-disk /tmp; cap test workers.
+- **A lane leaves nothing behind** (owner 2027-01-01: hundreds of finished lanes' checkouts were left).
+  When its PR merges or closes, the orchestrator removes the checkouts, environments and
+  scratch the lane made, and only those: the ledger row names them. Before removing one:
+  - `git status --short --ignored`, `git stash list` and `git log HEAD --not --remotes` show
+    nothing that exists only there (caches do not count). If they do, keep it and say so in the ledger.
+  - evidence that a PR, review or report points to stays, or moves to the project's record
+    with the pointer updated;
+  - use `git worktree remove` without `--force`. A refusal means keep it and report it.
 - **Stop only the PIDs you started.** Never pattern kills (`pkill -f pytest`,
   `pkill -f soffice`, `killall python`): on DPA 2026-10-29 one stopped two merge-gate
   suites.
@@ -467,7 +475,8 @@ report the holds without launching a no-op agent.
 4. After the merge: ledger it; `owner-dash --project <p> merges` lists any PR merged
    without the command, and each one is reported to the owner; repost the matrix;
    retarget PRs stacked on it to its base; run merge-tree for every open PR against the new main and send each new
-   conflict to its lane; tell the owner what merged and what is next.
+   conflict to its lane; clean up after the lane ("A lane leaves nothing behind"); tell
+   the owner what merged and what is next.
 
 Merge top-down in matrix order (pr-matrix).
 
