@@ -233,8 +233,13 @@ box that crashed out of memory on 2026-10-08).
 - **A lane leaves nothing behind** (owner 2027-01-01: hundreds of finished lanes' checkouts were left).
   When its PR merges or closes, the orchestrator removes the checkouts, environments and
   scratch the lane made, and only those: the ledger row names them. Before removing one:
-  - `git status --short --ignored`, `git stash list` and `git log HEAD --not --remotes` show
-    nothing that exists only there (caches do not count). If they do, keep it and say so in the ledger.
+  - after `git fetch --prune`, `git status --short --ignored`, `git stash list` and
+    `git log HEAD --not --remotes` (`--branches HEAD` for a full clone, which takes every
+    branch with it) show nothing that exists only there; caches do not count. Otherwise
+    keep it and say so in the ledger. Git removes ignored result files without asking.
+  - a clone that `git worktree list` shows other checkouts of stays: they live on its data.
+  - a folder outside git goes only when everything in it can be made again; otherwise the
+    ledger lists it for the owner.
   - evidence that a PR, review or report points to stays, or moves to the project's record
     with the pointer updated;
   - use `git worktree remove` without `--force`. A refusal means keep it and report it.
