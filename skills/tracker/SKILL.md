@@ -496,6 +496,8 @@ Merge top-down in matrix order (pr-matrix).
 - longest files first, by the durations of the previous run;
 - parallel lanes sized by free memory (DPA: three, a fourth only while 6 GB is free);
 - per file: log, exit code, and peak resident memory (`/usr/bin/time -f %M`);
+- temp files are kept only for tests that fail (pytest: `tmp_path_retention_policy = "failed"`), in
+  any project's runs (owner 2027-01-01: one project's gate runs had left 118 GB);
 - failures rerun alone without the cap; a resume flag skips files already done;
 - done means a final line with one result per test file and an empty list of reruns
   that still fail. A file that failed first and passed alone is reported as a flake.
