@@ -124,10 +124,10 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
      code span (`module.name` or `name`) so its diff lands beside the sentence: what
      changed in it and why. Caution (owner 2026-10-29): a changed method the text does
      not explain reads as hidden, and the owner stops trusting the PR. Naming it is not
-     enough; say what changed and why, even if it is one clause. Purely mechanical
-     changes (import, rename, moved call, signature passthrough) share one
-     **Mechanical:** bullet that says what was done once and lists the names
-     (owner 2026-10-29, 2027-01-02); anything that could change a result does not belong there. If you cannot say why a method changed, find out before posting; an
+     enough; say what changed and why, even if it is one clause. Mechanical means
+     renames and wiring (imports, moved calls, an argument passed through), nothing else
+     (owner 2027-01-02). Those share one **Mechanical:** bullet that says once what was done
+     and lists the names. Anything that could change a result gets its own explanation. If you cannot say why a method changed, find out before posting; an
     unexplained change is a finding, not a gap to paper over.
   - **Depth scales with complexity** (owner 2026-10-29, on a 165-line diff with five
     parsers explained in one sentence each). Every change is explained, but the full
