@@ -104,7 +104,8 @@ Enforced by: tracker "Source of truth and authority" and the merge gate.
 
 ## 9. The owner's attention is the scarce resource
 
-Plain words, one fact per sentence, length in proportion to the change (2026-11-03).
+Name things with the usual word, one fact per sentence, length in proportion to the
+change ([writing.md](writing.md), 2027-01-02).
 Screen every option against the red flags before the owner sees it (2026-10-08). Ask a
 short decision in chat and put a long one in a brief (2026-11-09). Never ask again what
 was decided or parked. Explain every changed piece: a change the text skips reads as

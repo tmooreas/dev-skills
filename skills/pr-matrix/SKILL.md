@@ -75,12 +75,12 @@ table (owner 2026-11-09).
 The tracker merges in that order; an approved PR waits behind an unapproved one it
 conflicts with or depends on.
 
-| # | PR | What it does (plain) | Lines | Score |
+| # | PR | What it is | Lines | Score |
 |---|---|---|---|---|
 
-- **What it does:** one sentence a non-engineer understands, describing what changes
-  for the person running the pipeline or reading the output. No function names,
-  no review jargon. Say "on #N" when it is stacked, for the reader; the order comes from GitHub.
+- **What it is:** the change's name in bold, then at most one short sentence if the name
+  leaves out something the owner needs to decide. A risk or an untested step always gets it (`../dev-philosophy/writing.md`, which
+  covers the whole page). Say "on #N" when it is stacked, for the reader; the order comes from GitHub.
 - **Score:** the number, then the six factors in order, e.g. `2.7 (3·2·3 / 2.2·2·1)`.
   Showing the factors lets the owner disagree with one factor instead of the order.
 
@@ -91,13 +91,13 @@ Under the table:
    Link each proposal awaiting approval to `/<project>/proposals/<name>.md` in this list;
    its page holds the approve button. Home has no separate listing, only Proposals navigation.
 2. **Parked by you:** what the owner parked; it is not asked again.
-3. **In progress (no decision needed):** the worklist items lanes are working on, in
-   plain words.
+3. **In progress (no decision needed):** the worklist items lanes are working on,
+   by name.
 4. **Merge order** for each stack or conflict chain, matching the table.
 5. **Not in the matrix:** PR, what it waits on.
 6. **Known conflicts** between ranked PRs, and which one has to fix it when it
    lands second.
-7. **Merged today:** each PR linked, with a few words on what it did.
+7. **Merged today:** each PR linked, with its name.
 
 Read-only toward the repository. Approvals and merges go through the tracker's merge gate.
 After sending, post the same text with
