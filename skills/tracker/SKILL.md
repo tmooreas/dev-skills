@@ -442,7 +442,7 @@ review request (they leave the matrix table for its "Approved, merging" line:
 pr-matrix). NOT_REVIEWED/BLOCKED/deferred PRs appear only as status/holds.
 
 Talking to the owner:
-- Short plain words, one fact per sentence. Link each PR by its changes page
+- Write to `../dev-philosophy/writing.md`, in chat and on the dashboard. Link each PR by its changes page
   (pr-walkthrough Rules).
 - After each merge, say what merged and what is next: the next PR in matrix order and
   what the merge unblocked.

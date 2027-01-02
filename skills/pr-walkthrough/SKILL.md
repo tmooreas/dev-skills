@@ -6,7 +6,7 @@ description: Walk the owner through one PR so they can approve it without openin
 # PR walkthrough
 
 The owner approves merges. A walkthrough lets them do that from the chat alone:
-plain language first, then a picture, then the code, then the proof, then the
+what it is first, then a picture, then the code, then the proof, then the
 antipattern check. Read-only: no edits, pushes, GitHub writes, deployments or
 long-running jobs. Read-only status commands and GitHub reads are fine.
 
@@ -90,8 +90,8 @@ skill scripts), not tests, fixtures, captured evidence, generated dumps, binarie
 is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 / -197
 (tests +620 / -380; everything else in section 11)`.
 
-1. **In one sentence:** what changes for the person running the pipeline or reading its
-   output. No function names.
+1. **What it is:** the PR's name, then one sentence on what changes for the person running
+   the pipeline or reading its output.
 2. **Why we need it:** the problem in the owner's terms, with the concrete incident (the
    input, the number, the review finding, the owner's quote and its date). Say what
    happens today without it.
@@ -103,7 +103,7 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
     with the reviewer. If the review has no
     design choices, work them out yourself and say the reviewer gave none. "None" needs a
     reason.
-3. **What it does, step by step:** the flow in plain words, then an **ASCII diagram**.
+3. **What it does, step by step:** the flow, then an **ASCII diagram**.
    It is always present, even for a one-liner (then it is two boxes). Use plain ASCII
    only (`+--+`, `|`, `-->`, `v`), no mermaid and no Unicode box characters, and keep it
    under 80 columns.
@@ -222,13 +222,10 @@ each value the change consumes back to where it was last typed.
 
 ## Rules
 
-- Plain language; the owner should not need to decode.
+- Write to `../dev-philosophy/writing.md`. The PR has the same name here as in the matrix.
 - Link a PR only by its changes page, `https://github.com/<owner>/<repo>/pull/N/changes`
   (owner 2026-10-20), in the walkthrough and in chat.
-- No purple prose (owner 2026-11-02, on #372). Short declarative sentences, one fact
-  each. Drop scene-setting, rhetorical framing ("the problem in miniature", "rest on"),
-  stacked qualifiers, and sentences that chain three clauses with colons or semicolons.
-  Numbers, names and code spans stay; the adjectives around them go. A history line says
+- Numbers, names and code spans stay; the adjectives around them go. A history line says
   what changed, not the story of how it was found.
 - Every claim about code has a `file:line`; every claim about behaviour has an observed
   output or is marked `[INFERENCE]`.
