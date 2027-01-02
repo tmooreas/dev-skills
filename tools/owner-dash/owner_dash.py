@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Owner dashboard: a local web page of PR walkthroughs, reviews and the PR matrix.
+"""Owner dashboard: a local web page of PR walkthroughs and the PR matrix.
 
     owner-dash --repo owner/name put walkthrough 362 file.md     (or - for stdin; also stores the PR's diff)
-    owner-dash put review 362 file.md
     owner-dash put proposal settings-match file.md               (a proposal awaiting or past owner approval, by name)
     owner-dash put report compare-rts file.md                    (an eval or comparison result the owner reads, by name; no approval)
     owner-dash put matrix file.md
@@ -67,7 +66,7 @@ def image_html(self, tokens, idx, options, env):
 
 
 MARKDOWN.add_render_rule("image", image_html)
-KINDS = ("walkthrough", "review", "brief", "report")
+KINDS = ("walkthrough", "brief", "report")
 # The owner's word for a brief they approve is "proposal" (owner 2026-12-29). Stored files, folders and approval rows
 # keep "brief", so an older checkout and this one read the same store; `kind_arg` and `shown` are the only crossings.
 PROPOSAL = {"proposal": "brief", "proposals": "briefs"}
@@ -1286,7 +1285,7 @@ document.getElementById("theme").onclick = () => {
 def page(project, title, body):
     nav = "".join(f'<a href="/{p.name}/">{html.escape(p.name)}</a>' for p in sorted(ROOT.glob("*/")) if p.is_dir())
     sub = "" if not project else (f'<nav><a href="/{project}/">Matrix</a><a href="/{project}/walkthroughs/">Walkthroughs</a>'
-                                  f'<a href="/{project}/reviews/">Reviews</a><a href="/{project}/proposals/">Proposals</a>'
+                                  f'<a href="/{project}/proposals/">Proposals</a>'
                                   f'<a href="/{project}/reports/">Reports</a><a href="/{project}/brief">Brief</a></nav>')
     return (f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title>{STYLE}"
             f'<script src="/static/htmx.min.js"></script><header class=top><nav class=proj>{nav}</nav>{sub}'
@@ -1807,7 +1806,7 @@ def main():
     p_put = sub.add_parser("put")
     p_show = sub.add_parser("show")
     for p in (p_put, p_show):
-        p.add_argument("kind", type=kind_arg, choices=(*KINDS, "matrix"), metavar="{walkthrough,review,proposal,report,matrix}")
+        p.add_argument("kind", type=kind_arg, choices=(*KINDS, "matrix"), metavar="{walkthrough,proposal,report,matrix}")
         p.add_argument("rest", nargs="*")
     sub.add_parser("serve").add_argument("--port", type=int, default=8765)
     p_turn = sub.add_parser("turn", help="what to act on before anything else this turn; silent when all is well")

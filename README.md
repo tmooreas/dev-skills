@@ -52,8 +52,8 @@ introduced by this repository; the one service is the optional owner dashboard b
 
 ## Owner dashboard
 
-`bin/owner-dash serve` serves posted PR walkthroughs, reviews, proposals, reports and the PR matrix at
-`http://localhost:8765`; `bin/owner-dash put walkthrough N -`, `put review N file`,
+`bin/owner-dash serve` serves posted PR walkthroughs, proposals, reports and the PR matrix at
+`http://localhost:8765`; `bin/owner-dash put walkthrough N -`,
 `put brief <name> file`, `put report <name> file` and `put matrix -` post them, and `show` prints one back. The
 Briefs and Walkthroughs lists mark each entry approved, approved an older version, or not approved. Reports
 (eval scorecards, comparisons) have no approval. A posted walkthrough stores the
