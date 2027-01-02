@@ -89,7 +89,7 @@ whatever the tests say.
 
 1. Stop that line of work: start nothing new, queue nothing new. End only what you
    started; let a running step finish if ending it means killing a process.
-2. Tell the owner first, before any other update, in plain words: what ran, when, on
+2. Tell the owner first, before any other update: what ran, when, on
    which machine, what it reached, and that it should not have.
 3. Keep the evidence: commits stay (unpushed stays unpushed), logs stay. Remove only
    your own scratch folders, and say which.

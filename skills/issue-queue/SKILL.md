@@ -163,7 +163,7 @@ the comment, not only in a private artifact.
 ## 6. Revise and report
 
 If verification changes the recommendation, reassess the sequence; don't fill
-space with unrelated work. Report in plain language:
+space with unrelated work. Report (`../dev-philosophy/writing.md`):
 - next action: customer outcome, issue, existing code owner, why now and exact step;
 - remaining dependency sequence and completion proof through the customer boundary;
 - independent work/urgent interruption only when justified;

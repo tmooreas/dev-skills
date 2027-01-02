@@ -54,6 +54,28 @@ class Explained(unittest.TestCase):
     def test_a_name_absent_is_not_explained(self):
         self.assertNotIn("load_rows", owner_dash.explained("`save_rows` writes the sheet back to disk.", NAMES))
 
+    def test_one_mechanical_bullet_explains_every_name_it_lists(self):
+        md = "- **Mechanical:** renamed `a` to `b` in `load_rows`, `save_rows`, `Row`, `LIMIT`."
+        self.assertEqual(owner_dash.explained(md, NAMES), NAMES)
+        self.assertEqual(owner_dash.explained("- **Mechanical:** `load_rows`, `save_rows`", NAMES), set())
+
+
+class TooLong(unittest.TestCase):
+    def files(self, lines, path="pkg/rows.py"):
+        return [code_file(path, ["x = 1"] * lines, {})]
+
+    def test_the_limit_follows_the_changed_code_lines(self):
+        for lines, limit in ((50, 400), (51, 1200), (200, 1200), (201, 1500)):
+            self.assertIsNone(owner_dash.too_long("word " * limit, self.files(lines)))
+            self.assertEqual(owner_dash.too_long("word " * (limit + 1), self.files(lines)), (limit + 1, limit))
+
+    def test_test_lines_do_not_raise_the_limit(self):
+        self.assertEqual(owner_dash.too_long("word " * 401, self.files(300, "tests/test_rows.py")), (401, 400))
+
+    def test_mistakes_and_code_blocks_are_not_counted(self):
+        md = "**What went wrong**\n\n" + "- bad \n" * 500 + "\n**4. Code**\n\n```\n" + "x " * 500 + "\n```\n" + "word " * 390
+        self.assertIsNone(owner_dash.too_long(md, self.files(10)))
+
 
 class WhyDeclared(unittest.TestCase):
     NEW = code_file("pkg/spec.py", ["class TabSpec:", "    rows: int"], {"TabSpec": [[1, 2]]})

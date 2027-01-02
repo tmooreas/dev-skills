@@ -65,22 +65,22 @@ brief for owner approval.
 
 ## Output
 
-Keep each section short; the owner can ask for more. Length scales with the diff
-(owner 2026-11-03, on #384's 2,800 words for 17 lines). Budget: a
-docs-only or ≤50-line PR gets ≤400 words in total, one to three lines per section; up
-to ~200 lines, ≤1,200 words; beyond that, the hard limit below. The coverage check
-still passes. Write each section heading as a bold paragraph, `**N. Title**` as below;
+**Write only the sections that have something to say** (owner 2027-01-02). Every PR has the
+size line, 1, 7 and 12, and 4 when code changed. Leave out any other section that would be empty;
+do not write "none" or why it is none. The numbers stay fixed.
+
+Posting fails over the word limit: 400 words up to 50 changed code and skill lines, 1,200 up to
+200, 1,500 beyond. Code blocks and **What went wrong** do not count. Write each section heading as a bold paragraph, `**N. Title**` as below;
 the coverage check does not find `##` headings.
 
-**The budget is a hard limit, and fuck-ups are never cut to meet it** (owner 2026-12-13,
-after walkthroughs of 2,350 to 3,950 words for 71 to 256 lines).
-- Over 200 lines: at most 1,500 words. Cut by dropping what the owner cannot act on:
+**Fuck-ups are never cut to meet the limit** (owner 2026-12-13).
+- Cut by dropping what the owner cannot act on:
   contrived cases, reviewer round-by-round history, who-ruled-what, formula lengths,
   proofs that merely repeat each other. Put the detail in the review file and point to it.
-- Never cut, and say in plain words near the top, under a bold line **What went wrong**:
+- Never cut, and say near the top, under a bold line **What went wrong**:
   every failed review round and what it caught; anything that broke another tab or a
   number; any wrong figure or claim given to the owner earlier; anything the PR leaves
-  wrong or worse for an associate (and until when); anything not run. One or two plain
+  wrong or worse for its users (and until when); anything not run. One or two
   sentences each, with the number. No softening ("a note", "a limitation") for something
   that was a mistake.
 
@@ -101,10 +101,9 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
     the question you would want the owner's view on, if any. First the
     should-it-exist verdict, word for word with its case against. Say where you disagree
     with the reviewer. If the review has no
-    design choices, work them out yourself and say the reviewer gave none. "None" needs a
-    reason.
-3. **What it does, step by step:** the flow, then an **ASCII diagram**.
-   It is always present, even for a one-liner (then it is two boxes). Use plain ASCII
+    design choices, look for them yourself. Do not invent one.
+3. **What it does, step by step:** only when the flow has several steps or a
+   branch: the flow, then an **ASCII diagram**. Use plain ASCII
    only (`+--+`, `|`, `-->`, `v`), no mermaid and no Unicode box characters, and keep it
    under 80 columns.
    - Show the path the PR adds or changes, from input to what the user sees.
@@ -117,19 +116,18 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
    - **Ordered as the data moves, not as a list of methods** (owner 2026-10-29). When the PR touches more
      than a few names, group them under numbered steps in the order the work happens
      (e.g. "Step 1: read the three versions", "Step 2: give every cell a name", "Step 3:
-     decide each cell", "Step 4: write and report"). Each step's title says what happens in
-     plain words; under it, each name gets one plain clause, with a concrete example where
+     decide each cell", "Step 4: write and report"). Each step's title says what happens;
+     under it, each name gets one clause, with a concrete example where
      it helps (`=F5/D5` becomes "Total revenue FY24 ÷ Total revenue FY22"). Docs and
      Mechanical bullets follow the steps. A small PR may skip the steps.
    - **Every touched function, class and module-level name is explained here,** in a
      code span (`module.name` or `name`) so its diff lands beside the sentence: what
      changed in it and why. Caution (owner 2026-10-29): a changed method the text does
      not explain reads as hidden, and the owner stops trusting the PR. Naming it is not
-     enough; say what changed and why, even if it is one clause. A purely mechanical
-     change (import, rename, moved call, signature passthrough) may share one
-     **Mechanical:** bullet, but each name in it still gets its own clause saying what
-     the mechanical change was (`_route_decisions`: reads through `read_yaml`, nothing
-    else). If you cannot say why a method changed, find out before posting; an
+     enough; say what changed and why, even if it is one clause. Purely mechanical
+     changes (import, rename, moved call, signature passthrough) share one
+     **Mechanical:** bullet that says what was done once and lists the names
+     (owner 2026-10-29, 2027-01-02); anything that could change a result does not belong there. If you cannot say why a method changed, find out before posting; an
     unexplained change is a finding, not a gap to paper over.
   - **Depth scales with complexity** (owner 2026-10-29, on a 165-line diff with five
     parsers explained in one sentence each). Every change is explained, but the full
@@ -138,7 +136,7 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
     not a clause; other code, however long, gets a sentence or two:
     - **Input → output:** what it takes and returns, with one real value each
       (`_pairs` takes `"=SUM(B3:B5)"` and gives …).
-    - **The rule:** each branch or case in plain words, in the order the code checks
+    - **The rule:** each branch or case, in the order the code checks
       them, and what each one returns.
     - **A worked example** that goes through it end to end, and one edge case it
       refuses or lists.
@@ -149,7 +147,7 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
      the symbol for docs and other non-code hunks. `owner-dash check` enforces both.
 4a. **Reuse:** for each new function, constant, helper or writer: the search run for an
     existing owner (command and capability words), the hits (`path:line`), and
-    reuse / distinct-because. "None new" when the PR adds none, with the reason.
+    reuse / distinct-because.
 5. **A worked example:** real numbers from a real run (the orchestrator's smoke, or run
    it now): input -> what the code did -> what the user sees. Include one refusal or
    edge case. It must be the feature's main customer scenario, run by you (e.g. carry
@@ -171,8 +169,8 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
 7. **Proof:** the review verdict (reviewer, head, PASS/BLOCKED), CI on this head, the
    tests that would fail without the change (name them), and the smoke. Say what was not
    exercised.
-8. **Do the tests earn their place?** For each test the PR adds or changes, answer
-   three questions:
+8. **Tests:** one line per test the PR adds or changes: what breaks if it fails. Check these
+   three yourself, and write about one only when the answer is bad:
    - **Does it prove what we want proved?** Name the behaviour the owner cares about and
      show the test would fail if that behaviour broke. Prefer a mutation you ran, or the
      test failing on the base commit. A test that passes whatever the code does proves
@@ -185,8 +183,8 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
      what the code currently outputs, a golden rebaked to match, or a test asserting
      behaviour that should not exist (a silent default, a wrong sign, a swallowed
      error) makes the bug permanent. If you find one, stop as for an antipattern.
-9. **Antipattern check:** go through every row of the checklist below, plus the adapter's, and say
-   "clean" with the reason, or stop as above. Under "Judgments in code:", list each place
+9. **Antipattern check:** go through every row of the checklist below, plus the adapter's. Say
+   "clean", or stop as above. Under "Judgments in code:", list each place
    the code decides something and who owns that decision.
    Then answer **"Is it overengineered?"** in a few lines, naming each piece you would
    cut and what it costs to keep. Look for:
@@ -200,8 +198,7 @@ is the size that matters (owner 2026-11-12). Example: `Code + skill lines: +340 
    - anything built for a caller that doesn't exist yet (declared ahead of its first
      user, a hook or option nothing passes), more types or configuration than the one
      job needs, a copy kept "for safety", or a test of machinery rather than behaviour.
-   Say what the simpler shape would be and what it would lose. "No" needs a reason per
-   piece that looks heavy, not a blanket answer.
+   Say what the simpler shape would be and what it would lose. If nothing looks heavy, say "No".
 10. **Limits and follow-ups:** known gaps, what is deliberately out of scope, what comes
     next and in which PR.
 11. **Size and order:** a table of changed lines by kind (code, skill files, tests, fixtures,
@@ -232,11 +229,7 @@ each value the change consumes back to where it was last typed.
 - A PASS from the reviewer is evidence, not the walkthrough: re-check the antipatterns
   yourself.
 - If the head moved since the review or smoke, say so first.
-- Every section is present for every PR, a move or one-liner included: shorten a
-  section, never drop it. A move still needs its own worked example (the same input
-  through the old and the moved code, same output) and a line-count explanation (lines
-  added vs deleted: moved code, new docs, new tests, wiring), because a move that grows
-  is the first thing the owner will ask about.
+- A move that adds more lines than it deletes says why.
 
 ## Post it
 
