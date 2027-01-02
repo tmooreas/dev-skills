@@ -179,7 +179,7 @@ with live metadata. Do not export unrelated/private payloads.
     be split;
   - **"Design choices:"** each decision that could reasonably go another way, the main
     alternative and what it costs, and your recommendation. The owner settles these
-    before launch. "None" needs a reason.
+    before launch. Do not invent one.
 
   A worker that meets a choice the brief does not settle stops and asks. If other work
   passes 200 lines while it is being written, its choices go to the owner then, before

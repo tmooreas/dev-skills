@@ -258,7 +258,7 @@ then findings.
 **Design choices** are for the owner, who answers on design (owner 2026-12-23). For each
 decision the PR makes that could reasonably have gone another way: what it decided, the
 main alternative and what that would cost, and which you would pick and why. Draw them from
-section 0 (existing owner, simpler shape, architecture fit). "None" needs a reason.
+section 0 (existing owner, simpler shape, architecture fit). Do not invent one.
 
 Report exact head/base, implementer and reviewer identities, executed commands and
 results, runtime readback, mutations/probes, historical method, ranked findings

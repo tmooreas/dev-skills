@@ -525,14 +525,30 @@ def blocks(md):
 def explained(md, names):
     """The names a paragraph, list item or table row says something about: at least three words of text outside
     code spans, and at least one for each touched name it holds. A run of names is not an explanation (owner
-    2026-12-15). Each block is searched once for all names; once per name took over a minute on a big PR."""
+    2026-12-15), except in a bullet that starts "**Mechanical": a rename or moved call needs no clause per name (owner
+    2027-01-02). Each block is searched once for all names; once per name took over a minute on a big PR."""
     out = set()
     for block in blocks(md):
         held = {n for n in names if n in block and re.search(rf"\b{re.escape(n)}\b", block)}
         words = re.findall(r"[A-Za-z]{2,}", re.sub(r"`[^`]*`", " ", block))
-        if len(words) >= max(3, len(held)):
+        if len(words) >= (3 if re.match(r"[-*+]?\s*\*\*Mechanical\b", block) else max(3, len(held))):
             out |= held
     return out
+
+
+WORD_LIMITS = ((50, 400), (200, 1200))
+MOST_WORDS = 1500
+
+
+def too_long(md, files):
+    """(words, limit) when the walkthrough is over the limit for its changed code and skill lines, else None. Code
+    blocks and "What went wrong" are not counted, so a mistake is never cut to fit."""
+    size = sum(changed(h) for f in files if is_reading(f["path"]) for h in f["hunks"])
+    limit = next((words for lines, words in WORD_LIMITS if size <= lines), MOST_WORDS)
+    told = re.sub(r"(?ms)^```.*?^```[^\n]*$", "", md)
+    told = re.sub(r"(?ms)^(?:[-*+]\s+)?\*\*What went wrong.*?(?=^\*\*|\Z)", "", told)
+    count = len(told.split())
+    return (count, limit) if count > limit else None
 
 
 def unnamed(md, files):
@@ -723,7 +739,9 @@ def coverage_report(path):
     lines += [f"  not placed: {f['path']} {h['header']} ({changed(h)} lines)" for f, h in missing]
     lines += [f"  not explained: {p} {n}" for p, n in names]
     lines += [f"  no caller and no \"Why declared:\" line: {p} {n}" for p, n in whys]
-    return bool(missing or names or whys), "\n".join(lines)
+    long = too_long(path.read_text(encoding="utf-8"), files)
+    lines += [f"  too long: {long[0]} words, at most {long[1]} for this size"] if long else []
+    return bool(missing or names or whys or long), "\n".join(lines)
 
 
 def attachments(path):

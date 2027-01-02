@@ -1,6 +1,6 @@
 ---
 name: pr-matrix
-description: Rank the PRs that are ready to merge so the owner can approve the best ones first. One table, plain language, ordered by importance² × work freed × ease of understanding ÷ (size × blast radius × dependence). Use for "pr matrix", "what should I approve", "rank the PRs".
+description: Rank the PRs that are ready to merge so the owner can approve the best ones first. One table, ordered by importance² × work freed × ease of understanding ÷ (size × blast radius × dependence). Use for "pr matrix", "what should I approve", "rank the PRs".
 ---
 
 # PR matrix

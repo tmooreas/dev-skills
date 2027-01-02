@@ -59,7 +59,7 @@ Briefs and Walkthroughs lists mark each entry approved, approved an older versio
 (eval scorecards, comparisons) have no approval. A posted walkthrough stores the
 PR's diff (`--base <branch>` for stacked PRs), shows each hunk beside the sentence that
 names it, serves `--attach` files for download, and fails until every changed line is
-placed and every touched name is named; `check N` re-runs that at the current head.
+placed, every touched name is named and the text is within the word limit; `check N` re-runs that at the current head.
 It creates its own venv (`tools/owner-dash/requirements.txt`) under `~/.cache/owner-dash/` on first run and stores
 posts under `~/.local/share/owner-dash/<project>/`.
 Each walkthrough and brief page has an Approve button (and Withdraw once approved). A
