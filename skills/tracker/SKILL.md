@@ -74,7 +74,7 @@ Unsigned ownership stays unsigned; label transcript linkage as inference.
 
 Maintain one local per-repository/task ledger with:
 - task/PR, purpose, dependencies, implementer and independent reviewer identities;
-- checkout/worktree, base and exact 40-hex head, model/runtime and role;
+- checkout/worktree and scratch folders, base and exact 40-hex head, model/runtime and role;
 - requested permissions, bounds, active job handles and completion state;
 - review verdict/head/source, evidence paths, commands/results, CI head and
   required-check outcomes, conflicts and outstanding proof;
@@ -230,6 +230,20 @@ box that crashed out of memory on 2026-10-08).
   contract says why).
 - Temp files and worktrees go under a disk-backed scratch directory (`TMPDIR`), never a
   RAM-disk /tmp; cap test workers.
+- **A lane leaves nothing behind** (owner 2027-01-01: hundreds of finished lanes' checkouts were left).
+  When its PR merges or closes, the orchestrator removes the checkouts, environments and
+  scratch the lane made, its files under `TMPDIR` included, and only those: the ledger row
+  names them. Before removing one:
+  - after `git fetch --prune`, `git status --short --ignored`, `git stash list` and
+    `git log HEAD --not --remotes` (`--branches HEAD` for a full clone, which takes every
+    branch with it) show nothing that exists only there; caches do not count. Otherwise
+    keep it and say so in the ledger. Git removes ignored result files without asking.
+  - a clone that `git worktree list` shows other checkouts of stays: they live on its data.
+  - a folder outside git goes only when everything in it can be made again; otherwise the
+    ledger lists it for the owner.
+  - evidence that a PR, review or report points to stays, or moves to the project's record
+    with the pointer updated;
+  - use `git worktree remove` without `--force`. A refusal means keep it and report it.
 - **Stop only the PIDs you started.** Never pattern kills (`pkill -f pytest`,
   `pkill -f soffice`, `killall python`): on DPA 2026-10-29 one stopped two merge-gate
   suites.
@@ -467,7 +481,8 @@ report the holds without launching a no-op agent.
 4. After the merge: ledger it; `owner-dash --project <p> merges` lists any PR merged
    without the command, and each one is reported to the owner; repost the matrix;
    retarget PRs stacked on it to its base; run merge-tree for every open PR against the new main and send each new
-   conflict to its lane; tell the owner what merged and what is next.
+   conflict to its lane; clean up after the lane ("A lane leaves nothing behind"); tell
+   the owner what merged and what is next.
 
 Merge top-down in matrix order (pr-matrix).
 
@@ -481,6 +496,8 @@ Merge top-down in matrix order (pr-matrix).
 - longest files first, by the durations of the previous run;
 - parallel lanes sized by free memory (DPA: three, a fourth only while 6 GB is free);
 - per file: log, exit code, and peak resident memory (`/usr/bin/time -f %M`);
+- temp files are kept only for tests that fail (pytest: `tmp_path_retention_policy = "failed"`), in
+  any project's runs (owner 2027-01-01: one project's gate runs had left 118 GB);
 - failures rerun alone without the cap; a resume flag skips files already done;
 - done means a final line with one result per test file and an empty list of reruns
   that still fail. A file that failed first and passed alone is reported as a flake.
